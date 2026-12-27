@@ -1,8 +1,5 @@
 # Paquets installés
 node_modules/
-# Skills Remotion officiels : npx remotion skills add
-reels/.agents/
-reels/.claude/skills/
 # Fichiers générés
 *.plugin
 out/
