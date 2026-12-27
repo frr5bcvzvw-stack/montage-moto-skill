@@ -35,3 +35,8 @@ npx remotion render src/index.jsx DropFx fx.mp4 --codec=h264 --crf=8 --gl=swangl
 ```bash
 npx remotion render src/index.jsx IphonePlayer ui.mp4 --props=son.json --codec=h264 --crf=4 --pixel-format=yuv444p --image-format=png
 ```
+
+## Animations dessinées
+- Style : sombre et adulte, jamais enfantin. Silhouettes presque noires à contre-jour, liseré fin, pluie et brume, une seule couleur forte gardée pour le moment clé.
+- `html-anime-*` : reprendre le découpage, le rythme (24 dessins par seconde, poses tenues) et le cadrage, mais rendre avec Remotion. Leur sortie HyperFrames, leur `harness/` et leur GSAP par CDN ne servent pas ici.
+- `smear-frames` : traînée de lame en croissant, 1 ou 2 dessins au plus, sans flou.

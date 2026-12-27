@@ -70,6 +70,48 @@
       "source": "greensock/gsap-skills",
       "sourceType": "github"
     },
+    "html-anime-camera": {
+      "commit": "34a5b6a2f8e3669313bbf900f129a3e6f3d909af",
+      "computedHash": "9e595afcc118da205306738ef2b73fec143f7306ee5be12a1c6dec195e89164a",
+      "skillPath": "skills/html-anime-camera/SKILL.md",
+      "source": "blixvip/html-anime",
+      "sourceType": "github"
+    },
+    "html-anime-cel": {
+      "commit": "34a5b6a2f8e3669313bbf900f129a3e6f3d909af",
+      "computedHash": "ea03f04e9bc02df4b7534d382e996f0f42369f6cfd591aa18bde9fcf91cc0cad",
+      "skillPath": "skills/html-anime-cel/SKILL.md",
+      "source": "blixvip/html-anime",
+      "sourceType": "github"
+    },
+    "html-anime-continuity": {
+      "commit": "34a5b6a2f8e3669313bbf900f129a3e6f3d909af",
+      "computedHash": "acb11a97093676a82c5664fac1d24162de026d362dc25934465a889c63b07fb6",
+      "skillPath": "skills/html-anime-continuity/SKILL.md",
+      "source": "blixvip/html-anime",
+      "sourceType": "github"
+    },
+    "html-anime-direct": {
+      "commit": "34a5b6a2f8e3669313bbf900f129a3e6f3d909af",
+      "computedHash": "6f1a36d3ea7c441f580ac01f8988ae9475f413063de633fc38d2c69b4a82c338",
+      "skillPath": "skills/html-anime-direct/SKILL.md",
+      "source": "blixvip/html-anime",
+      "sourceType": "github"
+    },
+    "html-anime-render": {
+      "commit": "34a5b6a2f8e3669313bbf900f129a3e6f3d909af",
+      "computedHash": "9bb990b399e802bd25730a27dc36feaeeffdde7d81996fb0a5da76f83c969e46",
+      "skillPath": "skills/html-anime-render/SKILL.md",
+      "source": "blixvip/html-anime",
+      "sourceType": "github"
+    },
+    "html-anime-timing": {
+      "commit": "34a5b6a2f8e3669313bbf900f129a3e6f3d909af",
+      "computedHash": "a37df796184b86376df175de0f804305ea6a9c3e5d1f1b566ba09ef0bdd57b67",
+      "skillPath": "skills/html-anime-timing/SKILL.md",
+      "source": "blixvip/html-anime",
+      "sourceType": "github"
+    },
     "motion-design": {
       "commit": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
       "computedHash": "be5bc38a720ec04b0c78ebf33b30e2bc8fde2d0cb3c5d4f37d383059d341802f",
@@ -159,6 +201,13 @@
       "computedHash": "c5f72e7f61311cdcb4040077c602773531f7806f2af0b186f10abc7517a07f75",
       "skillPath": "skills/remotion-upgrade/SKILL.md",
       "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "smear-frames": {
+      "commit": "b2ff37220607b22d19427ffdcc727b8ef72248fa",
+      "computedHash": "8a20a2a6bbcf6c56109c2b5ef10c39bdaec51062c9cec67f8cb4d656d67a6755",
+      "skillPath": "skills/smear-frames/SKILL.md",
+      "source": "SpellTip/skills",
       "sourceType": "github"
     },
     "threejs-animation": {
