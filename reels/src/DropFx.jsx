@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import {ThreeCanvas} from '@remotion/three';
 import {AbsoluteFill, random, useCurrentFrame, useVideoConfig} from 'remotion';
 
-const W = 1440, H = 810, D = 1100, N = 760;
+const W = 1440, H = 810, D = 1100, N = 420;
 const HELMET = [0, 135, 0]; // world units are pixels on the rider's plane
 
 // Paused GSAP timeline, seeked to the current frame: never plays on the clock.
@@ -13,8 +13,8 @@ const useTimeline = () => {
   const {tl, s} = useMemo(() => {
     const s = {halo: 0, rays: 0, ring: 0, ringA: 0, heat: 1, push: 0};
     const tl = gsap.timeline({paused: true});
-    tl.fromTo(s, {halo: 1.15}, {halo: 0, duration: 3.2, ease: 'power2.out'}, 0)
-      .fromTo(s, {rays: 1}, {rays: 0, duration: 1.5, ease: 'power2.out'}, 0)
+    tl.fromTo(s, {halo: 1}, {halo: 0, duration: 2.2, ease: 'power2.out'}, 0)
+      .fromTo(s, {rays: 0.7}, {rays: 0, duration: 1.3, ease: 'power2.out'}, 0)
       .fromTo(s, {ring: 120}, {ring: 1050, duration: 0.6, ease: 'expo.out'}, 0)
       .fromTo(s, {ringA: 1}, {ringA: 0, duration: 0.5, ease: 'power1.in'}, 0)
       .fromTo(s, {push: 0}, {push: 90, duration: 3.4, ease: 'sine.out'}, 0)
@@ -33,12 +33,12 @@ const sparkGeometry = () => {
   const dir = [], a = [], b = [];
   for (let i = 0; i < N; i++) {
     const r = (k) => random(`spark-${i}-${k}`);
-    const th = r('th') * Math.PI * 2, z = r('front') < 0.24 ? 0.1 + 0.75 * r('z') : -0.8 * r('z');
+    const th = r('th') * Math.PI * 2, z = -0.8 * r('z');
     const q = Math.sqrt(1 - z * z);
     dir.push(Math.cos(th) * q, Math.sin(th) * q * 0.85, z);
     const gauss = Math.sqrt(-2 * Math.log(1 - r('g1') * 0.9999)) * Math.cos(6.283 * r('g2'));
-    a.push(r('b') < 0.7 ? r('born') * 0.06 : 0.06 + r('born') ** 1.5 * 0.9, 1250 * Math.exp(0.5 * gauss), 2.2 + 2 * r('drag'), 1.0 + 2.2 * r('life'));
-    b.push(2.6 + 3.8 * r("size") ** 2, r('heat'), 6.283 * r('ph'), 3 + 6 * r('fq'));
+    a.push(r('b') < 0.7 ? r('born') * 0.06 : 0.06 + r('born') ** 1.5 * 0.25, 1900 * Math.exp(0.5 * gauss), 2.2 + 2 * r('drag'), 0.35 + 1.1 * r('life') ** 2);
+    b.push(1.1 + 1.5 * r("size") ** 3, r('heat'), 6.283 * r('ph'), 3 + 6 * r('fq'));
   }
   const add = (n, v, k) => g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(v), k));
   add('aDir', dir, 3); add('aA', a, 4); add('aB', b, 4);
@@ -59,9 +59,9 @@ void main(){
   float s=uT-aA.x, q=clamp(s/aA.w,0.,1.);
   bool on = s>0. && q<1. && (aDir.z>0. ? 1. : 0.)==uFront;
   vec4 c1=projectionMatrix*modelViewMatrix*vec4(at(max(s,0.)),1.);
-  vec4 c0=projectionMatrix*modelViewMatrix*vec4(at(max(s-.013,0.)),1.);
+  vec4 c0=projectionMatrix*modelViewMatrix*vec4(at(max(s-.020,0.)),1.);
   vec2 px=vec2(720.,405.); vec2 a=c0.xy/c0.w*px, b=c1.xy/c1.w*px;
-  float r=clamp(aB.x*1100./c1.w,1.,9.); vec2 v=b-a; float L=length(v);
+  float r=clamp(aB.x*1100./c1.w,.8,4.); vec2 v=b-a; float L=length(v);
   vec2 u=L>.01?v/L:vec2(1.,0.); float hl=L*.5+r;
   vec2 pos=(a+b)*.5+u*position.x*hl+vec2(-u.y,u.x)*position.y*r;
   vP=position.xy; vAsp=hl/r; vHeat=aB.y*(1.-.6*q);
@@ -73,7 +73,7 @@ uniform float uHeat; varying vec2 vP; varying float vLum, vHeat, vAsp;
 void main(){
   vec2 p=vec2(max(abs(vP.x)*vAsp-(vAsp-1.),0.),vP.y); float d=length(p);
   float a=smoothstep(1.,.45,d)*mix(.35,1.,vP.x*.5+.5);
-  vec3 c=mix(vec3(1.,.30,.05),vec3(1.,.80,.42),vHeat*vHeat);
+  vec3 c=mix(vec3(1.,.55,.22),vec3(1.,.88,.62),vHeat*vHeat);
   gl_FragColor=vec4(c*a*vLum*uHeat,1.);
 }`;
 const lightFrag = /* glsl */ `
@@ -84,7 +84,7 @@ void main(){
   vec2 p=vP/vec2(1.2,1.); float r=length(p), an=(atan(p.y,p.x)/6.28318+.5)*64.;
   float halo=(exp(-r*r/48000.)*.7+exp(-r/300.)*.45)*uHalo;
   float ray=pow(n1(an+uT*1.5)*n1(an*2.+9.-uT),1.6)*exp(-r/420.)*uRays*1.1;
-  float x=(r-uRing)/(18.+uRing*.05); float ring=exp(-x*x)*uRingA*.55;
+  float x=(r-uRing)/(18.+uRing*.05); float ring=exp(-x*x)*uRingA*.30;
   gl_FragColor=vec4(vec3(1.,.76,.50)*(halo+ray+ring)*.8,1.);
 }`;
 const lightVert = `varying vec2 vP; void main(){vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;

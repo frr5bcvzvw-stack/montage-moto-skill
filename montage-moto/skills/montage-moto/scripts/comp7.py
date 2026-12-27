@@ -78,10 +78,10 @@ def layers(i):
     f=np.maximum(f.astype('float32')-3,0); out=[]
     for Z,sg,gn in ((f[:H],0,1.35),(f[H:2*H],1.2,1.35)):
         h=cv2.GaussianBlur(cv2.resize(Z,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),3.2)
-        out.append((cv2.GaussianBlur(Z,(0,0),sg) if sg else Z)*gn+1.8*cv2.resize(h,(W,H)))
+        out.append((cv2.GaussianBlur(Z,(0,0),sg) if sg else Z)*gn+1.1*cv2.resize(h,(W,H)))
     fade=min(1,(FXN-n)/60); return out[0]*fade,out[1]*fade,f[2*H:]*fade,float(np.exp(-n/FPS/.75))*fade
 def over(p,Z):                       # sparks stay orange even on a bright sky
-    a=np.clip(Z[...,2:3]/255,0,1); return p*(1-.85*a)+np.minimum(Z,255)*np.float32([.9,.95,1])
+    a=np.clip(Z[...,2:3]/255,0,1); return p*(1-.55*a)+np.minimum(Z,255)*np.float32([.9,.95,1])*.9
 def screen(p,l): return p+l*np.clip(1-p/250,0,1)
 def bloom(g,k):
     h=cv2.resize(np.clip(g,0,255),(W//4,H//4),interpolation=cv2.INTER_AREA); y=h.mean(2,keepdims=True); h=h*np.clip((y-120)/110,0,1)
