@@ -22,7 +22,8 @@ Point de départ des prochains montages. Les temps sont à recaler sur chaque mu
 
 ## Intro : lecteur iPhone (à faire pour chaque son envoyé)
 - 2,4 s avant la première parole, derrière le pilote, du côté le plus libre (gauche de préférence : les boutons d'Instagram sont à droite).
-- Centre de contrôle en verre flouté ; le volume monte ; à 0,95 s la tuile musique s'ouvre en grand (0,46 s, léger rebond) ; tout s'efface à 2,16 s.
+- Centre de contrôle en verre flouté ; le volume monte de 0,25 à 0,85 s ; à 0,95 s la tuile musique s'ouvre en grand (0,46 s, léger rebond) ; tout s'efface à 2,16 s.
+- Le son suit le curseur : il démarre 22 dB plus bas et remonte avec lui, sur la même courbe.
 - L'interface reste en couleur sur l'image en noir et blanc. Teinte du verre prise dans la pochette. Temps affiché = vrai passage de la chanson.
 - Demander : pochette, titre, artiste, durée. Mettre la pochette dans `reels/public/pochette.png` et les infos dans `son.json` (jamais dans le dépôt public).
 - Rendu : `reels/src/IphonePlayer.jsx` vers `w/ui.mp4` (commande dans `reels/CLAUDE.md`). Images d'avant le montage : `w/s0.mp4` et `w/ms0.mkv`. Son : `intro_audio.py`.

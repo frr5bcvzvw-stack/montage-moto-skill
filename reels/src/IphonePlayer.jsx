@@ -11,11 +11,11 @@ const blue = '#0a84ff', green = '#30d158';
 const useTimeline = () => {
   const frame = useCurrentFrame(), {fps} = useVideoConfig();
   const {tl, s} = useMemo(() => {
-    const s = {a: 0, k: 0.9, vol: 0.5, tap: 1, open: 0, press: 1, out: 0};
+    const s = {a: 0, k: 0.9, vol: 0.1, tap: 1, open: 0, press: 1, out: 0};
     const tl = gsap.timeline({paused: true});
     tl.fromTo(s, {a: 0}, {a: 1, duration: 0.14, ease: 'none'}, 0)
       .fromTo(s, {k: 0.9}, {k: 1, duration: 0.4, ease: 'expo.out'}, 0)
-      .fromTo(s, {vol: 0.5}, {vol: 0.93, duration: 0.5, ease: 'power2.inOut'}, 0.28)
+      .fromTo(s, {vol: 0.1}, {vol: 0.93, duration: 0.6, ease: 'power2.inOut'}, 0.25) // same curve in intro_audio.py
       .to(s, {tap: 0.93, duration: 0.09, ease: 'power2.out'}, 0.86)
       .to(s, {tap: 1, duration: 0.2, ease: 'power2.out'}, 0.95)
       .fromTo(s, {open: 0}, {open: 1, duration: 0.46, ease: 'back.out(1.15)'}, 0.95)
