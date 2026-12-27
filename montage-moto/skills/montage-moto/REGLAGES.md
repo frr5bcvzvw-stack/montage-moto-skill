@@ -1,11 +1,11 @@
-# Réglages validés (base V4 : texte noir animé, lueur au drop)
+# Réglages validés (base V5 : intro lecteur iPhone, texte noir animé, lueur au drop)
 
 Point de départ des prochains montages. Les temps sont à recaler sur chaque musique et chaque clip.
 
 ## Image
 - Export 1440 x 2560, 120 i/s (si la source est en 120), H.264 CRF 17. Image 16:9 de 1440 x 810 centrée sur noir.
 - Source HLG vers SDR : tonemap hable, npl 203 (`prep.sh`).
-- 21 s, 4 plans de 5 à 5,5 s. Lieux et cadrages différents ; un plan serré à 1,30x. Coupes sur la grosse caisse.
+- 21 s plus 2,4 s d'intro, 4 plans de 5 à 5,5 s. Lieux et cadrages différents ; un plan serré à 1,30x. Coupes sur la grosse caisse.
 - Zoom lent de 1,03 à 1,08 par plan ; +5,5 % sur les temps forts, +2,2 % sur les autres. Secousse et baisse de lumière (-22 %) seulement sur 2 ou 3 temps forts.
 
 ## Texte
@@ -22,8 +22,8 @@ Point de départ des prochains montages. Les temps sont à recaler sur chaque mu
 
 ## Intro : lecteur iPhone (à faire pour chaque son envoyé)
 - 2,4 s avant la première parole, derrière le pilote, du côté le plus libre (gauche de préférence : les boutons d'Instagram sont à droite).
-- Centre de contrôle en verre flouté ; le volume monte de 0,25 à 0,85 s ; à 0,95 s la tuile musique s'ouvre en grand (0,46 s, léger rebond) ; tout s'efface à 2,16 s.
-- Le son suit le curseur : il démarre 22 dB plus bas et remonte avec lui, sur la même courbe.
+- Centre de contrôle en verre flouté ; le volume monte de 0,55 à 1,15 s ; à 1,21 s la tuile musique s'ouvre en grand (0,46 s, léger rebond) ; tout s'efface à 2,16 s.
+- Son « renfermé » avant la montée : coupe-haut à 700 Hz (24 dB/octave), presque mono, 9 dB plus bas. Il s'ouvre et remonte avec le curseur, sur la même courbe (`intro_audio.py`). Musique et moto ensemble.
 - L'interface reste en couleur sur l'image en noir et blanc. Teinte du verre prise dans la pochette. Temps affiché = vrai passage de la chanson.
 - Demander : pochette, titre, artiste, durée. Mettre la pochette dans `reels/public/pochette.png` et les infos dans `son.json` (jamais dans le dépôt public).
 - Rendu : `reels/src/IphonePlayer.jsx` vers `w/ui.mp4` (commande dans `reels/CLAUDE.md`). Images d'avant le montage : `w/s0.mp4` et `w/ms0.mkv`. Son : `intro_audio.py`.

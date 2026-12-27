@@ -18,7 +18,7 @@ Seulement ce qui manque : les clips, le style (A, B ou C ; A par défaut), l'ext
 - Un mot ou groupe de mots à la fois, calé sur la voix.
 
 ## Structure
-- Le plan le plus fort dès la première seconde. Pas d'intro ni de logo au début.
+- Commencer par le lecteur iPhone (2,4 s) avec la pochette, le titre et l'artiste du son envoyé ; les demander s'ils manquent. Voir `REGLAGES.md`. Pas de logo au début.
 - Coupes sur le rythme, plus rapides au drop.
 - Zooms, secousses et baisses de lumière uniquement sur les temps forts.
 - La fin boucle sur le début.
@@ -37,6 +37,7 @@ Seulement ce qui manque : les clips, le style (A, B ou C ; A par défaut), l'ext
 - Censurer les gros mots avec un astérisque sur une lettre.
 
 ## Son
+- Intro : son étouffé qui s'ouvre avec le curseur de volume.
 - Son de moto en fond. Avant le drop, il monte pendant que la musique baisse légèrement, puis impact marqué.
 
 ## Logo CORVUXX
