@@ -1,4 +1,4 @@
-# Réglages validés (montage « 4 plans, couleur au drop »)
+# Réglages validés (base V4 : texte noir animé, lueur au drop)
 
 Point de départ des prochains montages. Les temps sont à recaler sur chaque musique et chaque clip.
 
@@ -9,14 +9,21 @@ Point de départ des prochains montages. Les temps sont à recaler sur chaque mu
 - Zoom lent de 1,03 à 1,08 par plan ; +5,5 % sur les temps forts, +2,2 % sur les autres. Secousse et baisse de lumière (-22 %) seulement sur 2 ou 3 temps forts.
 
 ## Texte
-- Cinzel blanc, gras 700 pour les mots forts, 600 pour les autres. Mots à gauche et à droite du casque, glissés de 16 px derrière.
-- Apparition en 0,1 s. Ombre douce de 55 %. Une phrase disparaît avant que la suivante n'arrive.
+- Cinzel noir, gras 700 pour les mots forts, 600 pour les autres. Mots à gauche et à droite du casque, glissés de 16 px derrière.
+- Halo clair doux autour des lettres, pour rester lisible sur les arbres et les plans sombres. Variante blanche : ombre douce de 55 % (`comp7.py` sans `TEXTE=noir`).
+- Entrée : le mot sort de derrière le casque en 0,24 s (0,18 s pour les petits), freinage rapide et petit rebond. Ensuite, légère dérive vers l'extérieur. Sortie : retour derrière le casque en 0,10 s.
+- Une phrase disparaît avant que la suivante n'arrive.
 - Gros mots : une lettre remplacée par un astérisque.
 
 ## Couleur et lumière (même réglage sur toute l'image)
 - Avant le drop : noir et blanc contrasté.
 - Au drop : flash (+75 %, retombe en 0,13 s) et arrivée de la couleur.
 - Après : saturation 1,75, ciel légèrement chaud, ombres bleu-vert. Lumière +9 % sur la grosse caisse.
+
+## Effet au drop (discret, jamais « cheap »)
+- Lueur chaude et rayons doux autour du casque, disparus en 2,2 s, avec un léger débord de lumière sur les bords du pilote.
+- Fines étincelles dorées, seulement derrière le pilote, disparues en 1,5 s environ. Rien devant le casque ; pas de grosses particules orange.
+- Rendu 3D : `reels/src/DropFx.jsx` (Three.js + GSAP dans Remotion, calé sur l'image en cours), à placer dans `w/fx.mp4`. Commande dans `reels/CLAUDE.md`.
 
 ## Son
 - Moto en fond : environ 10 dB sous la musique, médiums remontés pour le téléphone.
@@ -31,5 +38,5 @@ Point de départ des prochains montages. Les temps sont à recaler sur chaque mu
 Écrits pour ce montage : temps, plans et chemins (`s/`, `w/`, `au/`, `m/`, `clip/`, `ref/`) sont à adapter.
 1. `prep.sh` : extrait un plan. 2. `matte2.py` : détoure le pilote (RobustVideoMatting resnet50, version GitHub).
 3. `asr.py` : isole la voix et donne le temps des mots (sherpa-onnx, spleeter et parakeet). 4. `beats.py` : grosse caisse.
-5. `edges2.py` : position du casque. 6. `comp3.py` : texte, couleur, lumière. 7. `moto4.py` : son. 8. `final3.sh` et `chk2.py` : rendu et contrôle.
+5. `edges2.py` : position du casque. 6. `comp7.py` : texte, couleur, lumière, effet du drop (`TEXTE=noir`). 7. `moto4.py` : son. 8. `final7.sh` et `chk2.py` : rendu et contrôle.
 Paroles : voir `lyrics2.exemple.json` (texte, temps, 1 = mot fort). Ne jamais publier clips, musique ou paroles dans un dépôt public.

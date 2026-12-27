@@ -31,6 +31,7 @@ Seulement ce qui manque : les clips, le style (A, B ou C ; A par défaut), l'ext
 
 ## Texte
 - Police Cinzel (majuscules à empattements) pour les paroles et tout texte incrusté, dans les trois styles.
+- Effets (particules, lueur) discrets et derrière le pilote : ils ne doivent jamais faire « cheap ».
 - Vérifier que les mots restent lisibles sur téléphone ; passer en Cinzel Bold si besoin.
 - Pas de lettrage gothique/metal, ni de police inspirée du logo CORVUXX.
 - Censurer les gros mots avec un astérisque sur une lettre.
@@ -45,7 +46,7 @@ Seulement ce qui manque : les clips, le style (A, B ou C ; A par défaut), l'ext
 
 ## Style A : texte derrière le pilote (par défaut)
 - Trois ou quatre longs plans, pilote au centre, coupés sur la batterie. Le dynamisme vient des mots et des effets sur les temps forts.
-- Cinzel, blanc, dans le tiers supérieur de l'image, qui passe derrière le casque.
+- Cinzel, noir avec un halo clair (blanc sur demande), dans le tiers supérieur de l'image, qui passe derrière le casque.
 - Détourer le pilote image par image, puis empiler : fond, texte, pilote.
 - Vérifier le détourage du casque sur plusieurs images.
 
