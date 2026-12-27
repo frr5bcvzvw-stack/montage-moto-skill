@@ -7,11 +7,14 @@ description: "À utiliser pour monter des vidéos moto ou auto pour Instagram : 
 
 Répondre en français, simplement. L'utilisateur travaille depuis un iPhone.
 
+## Réglages validés
+Lire `REGLAGES.md` avant chaque montage et partir de ces réglages, sauf demande contraire. Scripts réutilisables dans `scripts/`.
+
 ## À demander avant de commencer
-Seulement ce qui manque : les clips, le style (A, B ou C ; conseiller B), l'extrait audio ou les paroles avec leur minutage, la durée (10 s par défaut, entre 7 et 15 s).
+Seulement ce qui manque : les clips, le style (A, B ou C ; A par défaut), l'extrait audio ou les paroles avec leur minutage, la durée (environ 20 s avec 3 à 4 plans par défaut).
 
 ## Format commun
-- Export 1080 x 1920, MP4 H.264. Images filmées à l'horizontale en 16:9, centrées sur fond noir.
+- Export 2K vertical 1440 x 2560, 120 i/s si la source le permet, MP4 H.264. Images filmées à l'horizontale en 16:9, centrées sur fond noir.
 - Un mot ou groupe de mots à la fois, calé sur la voix.
 
 ## Structure
@@ -21,7 +24,7 @@ Seulement ce qui manque : les clips, le style (A, B ou C ; conseiller B), l'extr
 - La fin boucle sur le début.
 
 ## Étalonnage
-- Rendu réaliste et agréable à regarder.
+- Jouer avec la couleur et la lumière (par exemple noir et blanc, puis couleur au drop), en restant réaliste et agréable à regarder.
 - Étalonner le sujet et le fond ensemble, avec la même exposition.
 - Ne jamais transformer des images de jour en nuit, ni assombrir seulement le ciel ou le fond.
 - Pour les plans de nuit ou au crépuscule : ambiance sombre et contrastée, sans écraser le pilote.
@@ -30,19 +33,23 @@ Seulement ce qui manque : les clips, le style (A, B ou C ; conseiller B), l'extr
 - Police Cinzel (majuscules à empattements) pour les paroles et tout texte incrusté, dans les trois styles.
 - Vérifier que les mots restent lisibles sur téléphone ; passer en Cinzel Bold si besoin.
 - Pas de lettrage gothique/metal, ni de police inspirée du logo CORVUXX.
+- Censurer les gros mots avec un astérisque sur une lettre.
+
+## Son
+- Son de moto en fond. Avant le drop, il monte pendant que la musique baisse légèrement, puis impact marqué.
 
 ## Logo CORVUXX
 - Seulement si l'utilisateur le demande.
 - Utiliser l'image fournie par l'utilisateur, jamais une imitation avec une police. La redemander si elle manque.
 - L'afficher brièvement sur un temps fort, ou en petit dans la bande noire sous l'image.
 
-## Style A : texte derrière le pilote
-- Un long plan stable, pilote au centre. Le dynamisme vient des mots et des effets sur les temps forts.
+## Style A : texte derrière le pilote (par défaut)
+- Trois ou quatre longs plans, pilote au centre, coupés sur la batterie. Le dynamisme vient des mots et des effets sur les temps forts.
 - Cinzel, blanc, dans le tiers supérieur de l'image, qui passe derrière le casque.
 - Détourer le pilote image par image, puis empiler : fond, texte, pilote.
 - Vérifier le détourage du casque sur plusieurs images.
 
-## Style B : montage rythmé (conseillé)
+## Style B : montage rythmé
 - Un plan toutes les 1 à 1,5 s, plus court au drop, baisses de lumière rapides entre certains plans.
 - Cinzel Bold, centré, blanc ou en inversion des couleurs de l'image (fusion « différence »).
 - Les mots d'une même phrase s'accumulent sur une ou deux lignes.
