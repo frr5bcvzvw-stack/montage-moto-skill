@@ -1,7 +1,8 @@
-import sys,cv2,json,numpy as np,subprocess
+import os,sys,cv2,json,numpy as np,subprocess
 from PIL import Image,ImageDraw,ImageFont
 a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
 step=int(sys.argv[4]) if len(sys.argv)>4 else 1
+NOIR=os.environ.get('TEXTE')=='noir'   # black letters on a light halo instead of white on a shadow
 A0=4.0; FPS=120; W,H=1440,810; FW,FH=1440,2560; Y0=(FH-H)//2
 L=json.load(open('s/lyrics2.json')); edges=json.load(open('w/edges2.json'))
 def font(sz,wg):
@@ -27,7 +28,7 @@ for k,l in enumerate(L):
             w=f.getlength(t); x=x1-w if side=='L' else x0
             im=Image.new('L',(W,H),0); ImageDraw.Draw(im).text((x,y-f.getbbox('E')[1]),t,font=f,fill=255)
             m=np.asarray(im).astype('float32')/255
-            sh=cv2.GaussianBlur(m,(0,0),10)*.55
+            sh=cv2.GaussianBlur(m,(0,0),10)*.55 if not NOIR else np.clip(cv2.GaussianBlur(m,(0,0),5)*.75+cv2.GaussianBlur(m,(0,0),20)*1.0,0,.88)
             items.append((ts,end,m,sh,(x+w/2,y+h/2),1 if side=='L' else -1,big)); y+=h+gap
 strong=[9.47,14.89,21.56]; light=[4.70,5.71,7.40,11.56,12.60,13.02,14.27,16.14,16.97,18.22,19.27,19.68,20.22,24.11]
 DROP=656
@@ -65,6 +66,27 @@ def cam(t):
 def warpM(z,dx,dy,rot,s):
     M=cv2.getRotationMatrix2D((W*.5,H*.12),rot,z); M[:,2]+=(dx,dy)
     return M@np.array([[s,0,0],[0,s,0],[0,0,1]]) 
+# --- drop effect rendered by Remotion + Three.js + GSAP (reels/src/DropFx.jsx)
+FXN=408; fx=None
+def layers(i):
+    global fx
+    n=i-DROP
+    if not 0<=n<FXN: return None
+    if fx is None: fx=cv2.VideoCapture('w/fx.mp4'); fx.set(cv2.CAP_PROP_POS_FRAMES,n)
+    while int(fx.get(cv2.CAP_PROP_POS_FRAMES))<n: fx.grab()
+    ok,f=fx.read(); assert ok,n
+    f=np.maximum(f.astype('float32')-3,0); out=[]
+    for Z,sg,gn in ((f[:H],0,1.35),(f[H:2*H],1.2,1.35)):
+        h=cv2.GaussianBlur(cv2.resize(Z,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),3.2)
+        out.append((cv2.GaussianBlur(Z,(0,0),sg) if sg else Z)*gn+1.8*cv2.resize(h,(W,H)))
+    fade=min(1,(FXN-n)/60); return out[0]*fade,out[1]*fade,f[2*H:]*fade,float(np.exp(-n/FPS/.75))*fade
+def over(p,Z):                       # sparks stay orange even on a bright sky
+    a=np.clip(Z[...,2:3]/255,0,1); return p*(1-.85*a)+np.minimum(Z,255)*np.float32([.9,.95,1])
+def screen(p,l): return p+l*np.clip(1-p/250,0,1)
+def bloom(g,k):
+    h=cv2.resize(np.clip(g,0,255),(W//4,H//4),interpolation=cv2.INTER_AREA); y=h.mean(2,keepdims=True); h=h*np.clip((y-120)/110,0,1)
+    h=cv2.GaussianBlur(h,(0,0),7)*.55+cv2.GaussianBlur(h,(0,0),26)*.45
+    return screen(g,k*cv2.resize(h,(W,H))*np.float32([.70,.92,1.10]))
 cur=-1
 p=None
 if out.endswith('.mp4'):
@@ -86,7 +108,11 @@ for i in range(a,b):
     al=np.clip((al-.06)/.88,0,1)[...,None]
     g=cv2.LUT(g,lut).astype('float32'); g=grade(g,i,t)
     dip=1-.22*env(t,strong[1:],.07); g=g*vig*dip
-    bg=g
+    bg=g; B=None; X=layers(i)
+    if X:
+        A,B,Li,gk=X; g=bloom(g,.55*gk)
+        wrap=cv2.GaussianBlur(1-al,(0,0),9)[...,None]*al           # light spills over the rider's edges
+        bg=over(screen(g,Li*.95),A); g=screen(g,Li*.9*wrap)
     T=np.zeros((H,W),'float32'); Sh=T.copy(); z,dx,dy,_=cam(t)
     for ts,end,tm,sh,(cx,cy),d,big in items:
         if ts-.035<=t<end:
@@ -96,8 +122,10 @@ for i in range(a,b):
             zz=k0*beat; lay=np.zeros((H,W),'float32')
             for xo in xs: lay+=cv2.warpAffine(tm,np.float32([[zz,0,cx-cx*zz+dx*.5+xo],[0,zz,cy-cy*zz+dy*.5]]),(W,H))/len(xs)
             T=np.maximum(T,lay*op); Sh=np.maximum(Sh,cv2.warpAffine(sh,np.float32([[zz,0,cx-cx*zz+dx*.5+xs[0]*.6],[0,zz,cy-cy*zz+dy*.5+3]]),(W,H))*sop)
-    tx=bg*(1-Sh[...,None]); tx=tx*(1-T[...,None])+np.float32([246,250,252])*T[...,None]
+    if NOIR: tx=bg+np.maximum(np.float32([232,240,246])-bg,0)*Sh[...,None]; tx=tx*(1-T[...,None])+np.float32([14,12,12])*T[...,None]
+    else: tx=bg*(1-Sh[...,None]); tx=tx*(1-T[...,None])+np.float32([246,250,252])*T[...,None]
     o=tx*(1-al)+g*al
+    if B is not None: o=over(o,B)
     F=np.zeros((FH,FW,3),'uint8'); F[Y0:Y0+H]=np.clip(o,0,255).astype('uint8')
     if p: p.stdin.write(F.tobytes())
     else: cv2.imwrite(out%i,F[Y0:Y0+H])
