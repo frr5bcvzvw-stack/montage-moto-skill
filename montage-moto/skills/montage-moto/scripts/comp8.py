@@ -12,7 +12,22 @@ def fit(txt,maxw,maxs,wg):
     while font(s,wg).getlength(txt)>maxw: s-=1
     return font(s,wg)
 SH=[(0,'w/src.mp4','w/matte.mkv',1.0),(656,'w/s2.mp4','w/ms2.mkv',1.30),(1307,'w/s3.mp4','w/ms3.mkv',1.0),(1946,'w/s4.mp4','w/ms4.mkv',1.0),(2556,)]
-def shot(i): return max(k for k in range(4) if SH[k][0]<=i)
+INTRO=288                                # frames before 0: iPhone player, same take as shot 0
+def shot(i): return max([0]+[k for k in range(4) if SH[k][0]<=i])
+ui=None
+def player(i,bg):                        # frosted glass panel rendered by reels/src/IphonePlayer.jsx
+    global ui
+    n=i+INTRO
+    if ui is None: ui=cv2.VideoCapture('w/ui.mp4'); ui.set(cv2.CAP_PROP_POS_FRAMES,n)
+    while int(ui.get(cv2.CAP_PROP_POS_FRAMES))<n: ui.grab()
+    ok,f=ui.read(); assert ok,n
+    f=f.astype('float32'); k,w,m=f[:H],f[H:2*H],f[2*H:3*H]/255
+    al=np.clip(1-(w-k)/255,0,1); s=cv2.resize(bg,(W//4,H//4),interpolation=cv2.INTER_AREA)
+    gl=cv2.resize(cv2.GaussianBlur(s,(0,0),6),(W,H))*.80
+    sh=cv2.GaussianBlur(cv2.resize(m[...,:1],(W//4,H//4)),(0,0),6)[...,None]; sh=cv2.resize(sh,(W,H))[...,None]
+    bg=bg*(1-.30*sh*(1-m)); bg=bg*(1-m)+gl*m
+    return bg*(1-al)+k
+
 ML,MR=44,1440-62
 items=[]
 for k,l in enumerate(L):
@@ -87,7 +102,7 @@ def bloom(g,k):
     h=cv2.resize(np.clip(g,0,255),(W//4,H//4),interpolation=cv2.INTER_AREA); y=h.mean(2,keepdims=True); h=h*np.clip((y-120)/110,0,1)
     h=cv2.GaussianBlur(h,(0,0),7)*.55+cv2.GaussianBlur(h,(0,0),26)*.45
     return screen(g,k*cv2.resize(h,(W,H))*np.float32([.70,.92,1.10]))
-cur=-1
+cur=-1; cur0=None
 p=None
 if out.endswith('.mp4'):
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{FW}x{FH}','-r','120','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','17','-threads','2','-g','120','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',out],stdin=subprocess.PIPE)
@@ -96,9 +111,9 @@ yy,xx=np.mgrid[0:H,0:W].astype('float32'); vig=(1-.10*np.clip(((xx/W-.5)**2+(yy/
 u=np.arange(256)/255.; s_=u*u*(3-2*u); lut=(np.clip((lambda v:v*.85+v*v*(3-2*v)*.15)(np.clip(u*1.10,0,1)**.84),0,1)*255).astype('uint8')
 for i in range(a,b):
     k=shot(i)
-    if k!=cur:
-        cur=k; c=cv2.VideoCapture(SH[k][1]); mc=cv2.VideoCapture(SH[k][2])
-        for q in (c,mc): q.set(cv2.CAP_PROP_POS_FRAMES,i-SH[k][0])
+    if (k,i<0)!=cur0:
+        cur0=(k,i<0); cur=k; c=cv2.VideoCapture('w/s0.mp4' if i<0 else SH[k][1]); mc=cv2.VideoCapture('w/ms0.mkv' if i<0 else SH[k][2])
+        for q in (c,mc): q.set(cv2.CAP_PROP_POS_FRAMES,i+INTRO if i<0 else i-SH[k][0])
     ok,f=c.read(); ok2,m=mc.read()
     assert ok and ok2,i
     if (i-a)%step: continue
@@ -124,9 +139,10 @@ for i in range(a,b):
             T=np.maximum(T,lay*op); Sh=np.maximum(Sh,cv2.warpAffine(sh,np.float32([[zz,0,cx-cx*zz+dx*.5+xs[0]*.6],[0,zz,cy-cy*zz+dy*.5+3]]),(W,H))*sop)
     if NOIR: tx=bg+np.maximum(np.float32([232,240,246])-bg,0)*Sh[...,None]; tx=tx*(1-T[...,None])+np.float32([14,12,12])*T[...,None]
     else: tx=bg*(1-Sh[...,None]); tx=tx*(1-T[...,None])+np.float32([246,250,252])*T[...,None]
+    if i<0: tx=player(i,tx)
     o=tx*(1-al)+g*al
     if B is not None: o=over(o,B)
     F=np.zeros((FH,FW,3),'uint8'); F[Y0:Y0+H]=np.clip(o,0,255).astype('uint8')
     if p: p.stdin.write(F.tobytes())
-    else: cv2.imwrite(out%i,F[Y0:Y0+H])
+    else: cv2.imwrite(out%(i+INTRO),F[Y0:Y0+H])
 if p: p.stdin.close(); p.wait()

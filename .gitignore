@@ -7,3 +7,5 @@ build/
 # Secrets
 .env
 .env.*
+reels/public/
+son.json

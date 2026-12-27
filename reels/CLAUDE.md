@@ -27,4 +27,11 @@ const useGsapTimeline = (build) => {
 npx remotion render src/index.jsx DropFx fx.mp4 --codec=h264 --crf=8 --gl=swangle
 ```
 
-`comp7.py` (skill montage-moto) lit ce rendu dans `w/fx.mp4` et le place derrière et devant le pilote. `TEXTE=noir` donne des paroles noires sur halo clair ; sans cette variable elles sont blanches.
+`comp8.py` (skill montage-moto) lit ce rendu dans `w/fx.mp4` et le place derrière et devant le pilote. `TEXTE=noir` donne des paroles noires sur halo clair ; sans cette variable elles sont blanches.
+
+## Lecteur iPhone
+`src/IphonePlayer.jsx` : 3 passes empilées de 1440x810 (interface sur noir, sur blanc, masque du verre), 288 images à 120 i/s. `son.json` : title, artist, cover (fichier de `public/`), start et duration en secondes, tint, x, y.
+
+```bash
+npx remotion render src/index.jsx IphonePlayer ui.mp4 --props=son.json --codec=h264 --crf=4 --pixel-format=yuv444p --image-format=png
+```

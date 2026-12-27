@@ -10,7 +10,7 @@ Point de départ des prochains montages. Les temps sont à recaler sur chaque mu
 
 ## Texte
 - Cinzel noir, gras 700 pour les mots forts, 600 pour les autres. Mots à gauche et à droite du casque, glissés de 16 px derrière.
-- Halo clair doux autour des lettres, pour rester lisible sur les arbres et les plans sombres. Variante blanche : ombre douce de 55 % (`comp7.py` sans `TEXTE=noir`).
+- Halo clair doux autour des lettres, pour rester lisible sur les arbres et les plans sombres. Variante blanche : ombre douce de 55 % (`comp8.py` sans `TEXTE=noir`).
 - Entrée : le mot sort de derrière le casque en 0,24 s (0,18 s pour les petits), freinage rapide et petit rebond. Ensuite, légère dérive vers l'extérieur. Sortie : retour derrière le casque en 0,10 s.
 - Une phrase disparaît avant que la suivante n'arrive.
 - Gros mots : une lettre remplacée par un astérisque.
@@ -19,6 +19,13 @@ Point de départ des prochains montages. Les temps sont à recaler sur chaque mu
 - Avant le drop : noir et blanc contrasté.
 - Au drop : flash (+75 %, retombe en 0,13 s) et arrivée de la couleur.
 - Après : saturation 1,75, ciel légèrement chaud, ombres bleu-vert. Lumière +9 % sur la grosse caisse.
+
+## Intro : lecteur iPhone (à faire pour chaque son envoyé)
+- 2,4 s avant la première parole, derrière le pilote, du côté le plus libre (gauche de préférence : les boutons d'Instagram sont à droite).
+- Centre de contrôle en verre flouté ; le volume monte ; à 0,95 s la tuile musique s'ouvre en grand (0,46 s, léger rebond) ; tout s'efface à 2,16 s.
+- L'interface reste en couleur sur l'image en noir et blanc. Teinte du verre prise dans la pochette. Temps affiché = vrai passage de la chanson.
+- Demander : pochette, titre, artiste, durée. Mettre la pochette dans `reels/public/pochette.png` et les infos dans `son.json` (jamais dans le dépôt public).
+- Rendu : `reels/src/IphonePlayer.jsx` vers `w/ui.mp4` (commande dans `reels/CLAUDE.md`). Images d'avant le montage : `w/s0.mp4` et `w/ms0.mkv`. Son : `intro_audio.py`.
 
 ## Effet au drop (discret, jamais « cheap »)
 - Lueur chaude et rayons doux autour du casque, disparus en 2,2 s, avec un léger débord de lumière sur les bords du pilote.
@@ -38,5 +45,5 @@ Point de départ des prochains montages. Les temps sont à recaler sur chaque mu
 Écrits pour ce montage : temps, plans et chemins (`s/`, `w/`, `au/`, `m/`, `clip/`, `ref/`) sont à adapter.
 1. `prep.sh` : extrait un plan. 2. `matte2.py` : détoure le pilote (RobustVideoMatting resnet50, version GitHub).
 3. `asr.py` : isole la voix et donne le temps des mots (sherpa-onnx, spleeter et parakeet). 4. `beats.py` : grosse caisse.
-5. `edges2.py` : position du casque. 6. `comp7.py` : texte, couleur, lumière, effet du drop (`TEXTE=noir`). 7. `moto4.py` : son. 8. `final7.sh` et `chk2.py` : rendu et contrôle.
+5. `edges2.py` : position du casque. 6. `comp8.py` : texte, couleur, lumière, effet du drop (`TEXTE=noir`). 7. `moto4.py` : son. 8. `final8.sh` et `chk2.py` : rendu et contrôle.
 Paroles : voir `lyrics2.exemple.json` (texte, temps, 1 = mot fort). Ne jamais publier clips, musique ou paroles dans un dépôt public.
