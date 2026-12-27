@@ -1,89 +1,215 @@
 {
-  "version": 1,
   "skills": {
     "remotion-best-practices": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "ec90bf764e7a4235eceb114157d9fec15c030527bf9dd238c83a74e9ae04c6d9",
       "skillPath": "skills/remotion-best-practices/SKILL.md",
-      "computedHash": "b817f0376b76d6b70606c035215ee7311b25c166c8e51fb794ded7a21d7fd6d0"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-captions": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "cf83a4dd306dbb951b1d55682fa1b42f03c5f42f28b0b03ba8ee8f6bb0c32905",
       "skillPath": "skills/remotion-captions/SKILL.md",
-      "computedHash": "6b975dbc90d3220a833c940365bcae512d91e82a3ef94cb425c265d98cbb99a6"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-create": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "751948d4e63d3547efb2b2b821bfd8eae79d0dd9f8c9cba020ba751de69ea15e",
       "skillPath": "skills/remotion-create/SKILL.md",
-      "computedHash": "8ff840d7414c8068675206b9edc79cdb73ab1b9f84179d7d849ced2891555f5a"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-docs": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "b1fe05e5d6b80f2df2a63ed2c12e5570b141e74855b3af12e39a7c1fe9ccc3b5",
       "skillPath": "skills/remotion-docs/SKILL.md",
-      "computedHash": "9bfcd28949849a8fc2f6f801fdf916c2925fa625cbfb9707b6821e84b77411b8"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-elements": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "0d10893c66a54ccde2ff11f129a095ea6aaaafa1ccbd0837ee345442363dbc66",
       "skillPath": "skills/remotion-elements/SKILL.md",
-      "computedHash": "9d2d665348f7cc30dc2327c45995c5efea8c12d5e12c44488006a68e184ad06c"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-interactivity": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "5464bbeab496d596287d4912c9bb15c8ac356d72743164df359f1aeb36608f92",
       "skillPath": "skills/remotion-interactivity/SKILL.md",
-      "computedHash": "92857020da818f63914bc84d35e43b9f6300c37ea47efec906bb35602b70b9cd"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-license": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "f56ad2c035be62578588dab555a859346da2ef814ca27dd03829f3d98da284cd",
       "skillPath": "skills/remotion-license/SKILL.md",
-      "computedHash": "debdcfde90a19bca7aeb9dc12cc2407963c74775dfd87df8e4ffa1d38d6d74d3"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-maps": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "ac287d05f1a6d8162ea4435c28eef703c3734dea03df71e3ef6aa1d2e9465f96",
       "skillPath": "skills/remotion-maps/SKILL.md",
-      "computedHash": "6cbfb61eeda7a6c5c02fb6f895e61cea36f43b199d76419fcc54c2a92ed8f4d4"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-markup": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "37ceb6b1eb637e43d7d8233e6b0dee0bdc4db6ad4ce7ec8019aa13ed972395b7",
       "skillPath": "skills/remotion-markup/SKILL.md",
-      "computedHash": "44d48f8222122950c3e856fd33e27dd59945156c8446e2b4a9574e26ad019217"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-multimedia": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "1308e6c21456547b4251db3ca694ba21fb8497ab171f7fc4586f0189ebe89048",
       "skillPath": "skills/remotion-multimedia/SKILL.md",
-      "computedHash": "4edb663d6130694a9446addbaa7c615a956818dcdae1afe287fef73f79c81b73"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-render": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "2c5e00846bb813b882f9c3654e5a831b9b5ed4697f1d744bd442529502e24890",
       "skillPath": "skills/remotion-render/SKILL.md",
-      "computedHash": "d6e6a370fdcbcd334c5a31b9b476d3fc8b1265c4626bd47eded89a5698486186"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-saas": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "068b587a483f8cee901688b5fd00cf45f62fa74554806877911a26c8ee12a79a",
       "skillPath": "skills/remotion-saas/SKILL.md",
-      "computedHash": "d2930db06429b2599be40a97f449dcf69385e08b3d0fcfc163953446b1c8d56b"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-studio": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "a8e72345e9f35330cf9c559391456adb94437b033544131842f5da0e495c65b2",
       "skillPath": "skills/remotion-studio/SKILL.md",
-      "computedHash": "f56959ed3ebe82d6a33916292b1b4be7c50fcbce9cd43bcece5f055d750aa885"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
     },
     "remotion-upgrade": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "c5f72e7f61311cdcb4040077c602773531f7806f2af0b186f10abc7517a07f75",
       "skillPath": "skills/remotion-upgrade/SKILL.md",
-      "computedHash": "6a39900807e33427448cd6ba5c5b9c591e516bcf286f916a68a29165dc7cbb6b"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "threejs-animation": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "f2f976732dea06d7fac08a04ede5af04972ab2d6a2584296a9681c04d810ecb6",
+      "skillPath": "skills/threejs-animation/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-asset-pipeline": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "9e8ab1be658a02ed528fed445eebedaeb15ac905c19c68f1855d798b607ec57f",
+      "skillPath": "skills/threejs-asset-pipeline/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-audio": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "248d828cdda757afbe5b0473dbee70fa54eff229b74397a44fd9f0e6dfb1b935",
+      "skillPath": "skills/threejs-audio/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-exporters": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "34fc94c7cb2a38a87f8aa4590d8b9cf802d83ad3ab618be2a76fcefe67b67251",
+      "skillPath": "skills/threejs-exporters/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-fundamentals": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "b84e9a843942805948af3d5895236764a5fe3905623fc58dcb739b9584f627dd",
+      "skillPath": "skills/threejs-fundamentals/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-geometry": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "87ce2f3c362c7dcd9a64a1f52325677addc99fe729102e71371134dfe39d5723",
+      "skillPath": "skills/threejs-geometry/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-interaction": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "45a06944fca1e3dfaf699ccaff996cf963b949553b0bc69173318e6caf29fcdb",
+      "skillPath": "skills/threejs-interaction/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-labels": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "9e18062a575227359ecaca20b3da65ea81d24fe1125f657a3355f69da5075790",
+      "skillPath": "skills/threejs-labels/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-lighting": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "52d89bfdeb3e221d61b435650387c782efc053fb74685b268a3b15b2f35fbb7e",
+      "skillPath": "skills/threejs-lighting/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-loaders": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "ba5d9b99014ac5e95e1e9ae1f3ceec43634c67c32b9ea127f535b6c6f4aab56f",
+      "skillPath": "skills/threejs-loaders/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-materials": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "0e0b44c0daf0ea7f353d5774bd8b0f6bb765fb5db1bcd027d8c365845925a70e",
+      "skillPath": "skills/threejs-materials/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-performance": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "801d83f1a11d831bdb5fe5085a0a53f4fb6682b0f3e3f811bf0f774ce4a9ca1c",
+      "skillPath": "skills/threejs-performance/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-physics": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "fba9a6d8d00c66f0b05433edebf2d77f6b643f4229960f0a8e554c67f23d4a18",
+      "skillPath": "skills/threejs-physics/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-postprocessing": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "9063645a48892eb79dcf9b2a7995befdb05c36913cdaa4ce309dca7d73cb77a9",
+      "skillPath": "skills/threejs-postprocessing/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-react-three-fiber": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "7fe2c5bc64d41c59f6df220bf25e8f3e9009a7c64f57fb3ea0bd934a83b73f65",
+      "skillPath": "skills/threejs-react-three-fiber/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-shaders": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "8d658b87650699a6620d49696ba5a79bcdd9265f1a9495669e91a12534c51397",
+      "skillPath": "skills/threejs-shaders/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-textures": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "8f1c38d0c94a42cdbc7e3bfcf6e69953f317165e88133fc8b0d3631938353149",
+      "skillPath": "skills/threejs-textures/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-webxr": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "99f36dc4aa9a8a3818d88c8f612ebd63e72af42df4f5f291c7b4b23621cd51c3",
+      "skillPath": "skills/threejs-webxr/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
