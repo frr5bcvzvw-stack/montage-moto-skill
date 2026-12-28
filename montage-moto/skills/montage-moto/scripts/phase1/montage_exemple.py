@@ -5,7 +5,7 @@ FPS=120; W_,R,K=0,1,2        # les seules couleurs : blanc, rouge sang, noir
 # NOUVELLES polices à chaque projet (voir TEXTES.md) : 'base' pour les mots simples, 'fort' pour les mots forts
 POLICES={'base':'font/base.ttf','fort':'font/fort.ttf'}
 PLAN=[('A',0),('B',4),('C',8)]     # un plan = w/A.mp4 (1920x1080 SDR) + w/mA.mkv (détourage) + tr/pl_A.json (plaques) ; début en s
-FIN=12.5                     # la vidéo dure tout l'extrait de musique
+FIN=12.5                     # durée de la vidéo, à demander à chaque projet
 SH=[p[0] for p in PLAN]; CUT=[round(p[1]*FPS) for p in PLAN]+[round(FIN*FPS)]
 DROP=round(8*FPS)            # image du drop : la couleur arrive ici
 Z0={s:1.03 for s in SH}      # zoom de départ de chaque plan

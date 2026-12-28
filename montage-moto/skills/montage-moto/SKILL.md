@@ -15,7 +15,7 @@ Lire `REGLAGES.md` avant chaque montage et partir de ces réglages, sauf demande
 Avec chaque réel livré, fournir aussi automatiquement une story « Nouveau réel » faite à partir d'un passage de ce réel : lire `STORY.md`.
 
 ## À demander avant de commencer
-Seulement ce qui manque : les clips, le style (Phase 1, Phase 2, A, B ou C ; A par défaut), l'extrait audio ou les paroles avec leur minutage, la durée (environ 20 s avec 3 à 4 plans par défaut).
+Seulement ce qui manque : les clips, le style (Phase 1, Phase 2, A, B ou C ; A par défaut), l'extrait audio ou les paroles avec leur minutage, la durée (elle varie d'un réel à l'autre : toujours la demander si elle n'est pas donnée). Tout demander en un seul message. Pour la Phase 1, voir la liste de questions dans `PHASE-1.md`.
 
 ## Format commun
 - Export 2K vertical 1440 x 2560, 120 i/s si la source le permet, MP4 H.264. Images filmées à l'horizontale en 16:9, centrées sur fond noir.

@@ -2,9 +2,16 @@
 
 À utiliser quand l'utilisateur dit « Phase 1 ». Mis à jour après la deuxième vidéo. Ces réglages remplacent ceux de `REGLAGES.md` quand ils diffèrent ; le reste (format, lecteur iPhone, étincelles) ne change pas.
 
+## Questions avant chaque projet
+La durée et les détails varient d'un réel à l'autre. Avant de commencer, poser les questions en un seul message court, et seulement sur ce que l'utilisateur n'a pas déjà donné :
+- **Durée** : tout l'extrait de musique, ou un nombre de secondes ?
+- **Musique** : l'extrait, la pochette, le titre et l'artiste pour l'interface iPhone.
+- **Passages voulus** : quels clips, quels moments forts, quel plan au début ?
+- **Envies pour le texte** : un style de police ou d'animation en tête, ou proposition libre ?
+
 ## Image
 - 2K vertical 1440 x 2560, image 16:9 centrée sur noir, 120 i/s, H.264 CRF 17. Source HLG convertie en SDR (`scripts/prep.sh`).
-- La vidéo dure **tout l'extrait de musique** envoyé. Un plan toutes les 2 à 3 s, coupé sur la batterie : d'abord debout devant la moto, puis les moments forts (tête qui tourne, CORVUXX visible, vue sur le réservoir, virage, route ouverte).
+- **Durée variable, à demander** (la première vidéo faisait environ 22 s, la deuxième tout l'extrait, 45 s). Un plan toutes les 2 à 3 s, coupé sur la batterie : d'abord debout devant la moto, puis les moments forts (tête qui tourne, CORVUXX visible, vue sur le réservoir, virage, route ouverte).
 - Si les clips le permettent, drop calé sur une vraie sortie de l'ombre (pont, tunnel) : l'image devient presque noire juste avant, puis le pilote ressort en pleine lumière sur le temps du drop.
 - Zoom lent + 4,5 % par tranche de 5 s, + 6 % sur les coupes fortes après le drop, + 1,8 % sur les temps légers. Secousse seulement au drop.
 - Plan « réservoir » : début en vitesse x2 sur 30 images, puis x0,89.
