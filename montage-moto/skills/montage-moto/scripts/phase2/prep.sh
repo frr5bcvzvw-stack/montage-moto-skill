@@ -1,0 +1,2 @@
+# bash prep.sh NOM CLIP DEBUT DUREE  (HLG 4K -> SDR 1080p dans w/)
+ffmpeg -v error -y -ss $3 -i clip/$2 -t $4 -an -vf "scale=1920:1080:flags=lanczos,format=yuv420p10le,zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p" -c:v libx264 -preset veryfast -crf 9 -g 30 -colorspace bt709 -color_primaries bt709 -color_trc bt709 w/$1.mp4 && echo done $1
