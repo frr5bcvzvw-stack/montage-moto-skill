@@ -9,7 +9,7 @@ Répondre en français, simplement. L'utilisateur travaille depuis un iPhone.
 
 ## Réglages validés
 Si l'utilisateur demande « Phase 1 », lire aussi `PHASE-1.md` : ce style est prioritaire (grosses lettres Anton crème et rouge, noir et blanc puis couleur au drop, aucun bruit de moto).
-Si l'utilisateur demande « Phase 2 » ou un montage de conduite en POV, lire `PHASE-2.md` : intro à l'arrêt avec son étouffé, drop, effets de vitesse, petites paroles, couleurs cinéma.
+Si l'utilisateur demande « Phase 2 » ou un montage de conduite en POV, lire `PHASE-2.md` : intro à l'arrêt avec son étouffé, drop, effets de vitesse modérés sur la conduite seulement, paroles rouge sang en perspective, couleurs cinéma.
 Lire `REGLAGES.md` avant chaque montage et partir de ces réglages, sauf demande contraire. Scripts réutilisables dans `scripts/`.
 Avec chaque réel livré, fournir aussi automatiquement une story « Nouveau réel » faite à partir d'un passage de ce réel : lire `STORY.md`.
 

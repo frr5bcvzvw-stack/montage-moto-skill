@@ -1,12 +1,11 @@
+# Fond sans paroles (1440 x 810) : python comp.py A B fond/s_A.mp4, ou python comp.py 0 0 bg/%05d.png i,j,k pour des images
 import sys,os,json,subprocess;sys.path.insert(0,'.')
 import cv2,numpy as np
-from PIL import Image,ImageDraw,ImageFont
 from scipy.ndimage import gaussian_filter1d
-from edl import *;from words import G,M0;from bike import POLY1,PH1,PH2
+from edl import *;from bike import POLY1,PH1,PH2
 cv2.setNumThreads(1)
 a,b_,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];only=[int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else None
-W,H=1440,810;FW,FH=1440,2560;Y0=(FH-H)//2
-CREAM=np.float32([214,247,255]);RED=np.float32([38,26,212])
+W,H=1440,810
 yy,xx=np.mgrid[0:H,0:W].astype('float32')
 ss=lambda x,a,b:(lambda p:p*p*(3-2*p))(np.clip((x-a)/(b-a),0,1))
 NAMES=[s[0] for s in S];TANK={'tk1','tk2','tk3','end'};INTRO={'g1','g2'}
@@ -68,7 +67,7 @@ def private(f,T,j):
   if T.ok:
     A=T.aff(j)
     if T.n in INTRO:
-      m=quadmask(ap(A,PH2),10);l=cv2.GaussianBlur(f.max(2),(0,0),5).astype('float32');f=hide(f,m*np.clip((l-48)/35,0,1),11,.8)
+      h=None if T.h is None else T.h[int(np.clip(j-T.J[0],0,len(T.J)-1))].astype('float32');m=quadmask(ap(A,PH2) if h is None or np.isnan(h).any() else h,10);l=cv2.GaussianBlur(f.max(2),(0,0),5).astype('float32');f=hide(f,m*np.clip((l-48)/35,0,1),11,.8)
     else:
       Q=(T.h[int(np.clip(j-T.J[0],0,len(T.J)-1))] if T.h is not None else ap(A,PH1)).astype('float32');c_=Q.mean(0);mp=quadmask(c_+(Q-c_)*1.035,12);lm=cv2.GaussianBlur(f.min(2),(0,0),1.5).astype('float32');mp=np.maximum(mp,quadmask(c_+(Q-c_)*np.float32([1.20,1.07]),8)*np.clip((lm-118)/30,0,1));f=hide(f,mp,15,.50);f=hide(f,quadmask(ap(A,DG),8),15)
   P=T.plates(j)
@@ -77,21 +76,21 @@ def private(f,T,j):
     for x,y,w,h in P: cv2.rectangle(m,(int(x-w*.60-2),int(y-h*.68-2)),(int(x+w*.60+2),int(y+h*.68+2)),255,-1);sg=max(sg,w*.13)
     f=hide(f,cv2.GaussianBlur(m,(0,0),2.2).astype('float32')/255,sg)
   return f
-beats=[D+b*n for n in range(0,int((T-D)/b)+1)];vocal=[t-M0 for _,L in G for _,t,r in L if r]
+beats=[D+b*n for n in range(0,int((T-D)/b)+1)]
 env=lambda t,ts,d:sum(np.exp(-(t-s)/d) for s in ts if 0<=t-s<8*d)
 def cam(i,k,T,j):
   t=i/FPS;u=(i-CUT[k])/(CUT[k+1]-CUT[k]);n=S[k][0]
   if n in INTRO:
-    z=1.05+.05*u;pz=ss(t,4.62,5.0)**2;z+=.9*pz if n=='g2' else 0;return z,0,0,.6*np.sin(t*.9)-3*pz*(n=='g2')
-  e=env(t,[D],.16);z=1.10+.05*u+.035*env(t,beats[::2],.11)+.12*e+.10*env(t,[TUN] if TUN else [],.2)
+    return 1.05+.03*u,0,0,0   # hands and gloves: calm, no speed effect
+  e=env(t,[D],.16);z=1.10+.05*u+.022*env(t,beats[::2],.11)+.09*e+.06*env(t,[TUN] if TUN else [],.2)
   dx=dy=ro=0
   if T.ok:
     # take out the fast shake only; the slow head movement stays
     q=T.A@np.float32([1100,700,1]);r=np.degrees(np.arctan2(T.A[:,1,0],T.A[:,0,0]));w=max(3,.10*FPS*src(i,k)[1])
     sm=lambda y:gaussian_filter1d(y,w,axis=0,mode='nearest');c=int(np.clip(j-T.J[0],0,len(T.J)-1))
     dx,dy=np.clip((sm(q)-q)[c]*.75*.8,-34,34);ro=float(np.clip((r-sm(r))[c]*.7,-2.2,2.2))
-  s=1+.6*e;q=2*np.pi*t;am=1.5+9*e+3.5*env(t,beats[::2],.12)
-  return z,dx+am*np.sin(q*9.1)*.8,dy+am*np.sin(q*11.7+1),ro+.10*am*np.sin(q*6.3)*.5+(.9*np.sin(np.pi*u)*(1 if k%2 else -1))
+  s=1+.6*e;q=2*np.pi*t;am=.8+5*e+1.6*env(t,beats[::2],.12)
+  return z,dx+am*np.sin(q*9.1)*.8,dy+am*np.sin(q*11.7+1),ro+.10*am*np.sin(q*6.3)*.5+(.5*np.sin(np.pi*u)*(1 if k%2 else -1))
 def M_(z,dx,dy,rot,cy):
   M=cv2.getRotationMatrix2D((W*.5,H*cy),rot,z);M[:,2]+=(dx,dy);return M@np.array([[.75,0,0],[0,.75,0],[0,0,1.]])
 dis=cv2.DISOpticalFlow_create(1)
@@ -134,20 +133,6 @@ def grade(g,i,n):
   v=y+(v-y)*(1.22+.45*red)+tint*(1-.8*red)
   v=v*(1+red*np.float32([-.40,-.08,.12]))   # the tank letters lean magenta in the source: back to a true red
   return np.clip(v,0,1.2)*255*vig
-F=ImageFont.truetype('font/anton.ttf',86);SP=F.getlength(' ')*1.45;items=[]
-for q,(end,L) in enumerate(G):
-  tot=sum(F.getlength(w) for w,_,_ in L)+SP*(len(L)-1);x=(W-tot)/2
-  for w,t,r in L:
-    m=Image.new('L',(W,200),0);bb=F.getbbox('H');ImageDraw.Draw(m).text((x,60-bb[1]),w,font=F,fill=255);m=np.asarray(m).astype('float32')/255
-    items.append((q,t-M0,end-M0,m,np.clip(cv2.GaussianBlur(m,(0,0),5)*.5+cv2.GaussianBlur(m,(0,0),20)*.8,0,.62),r,x+F.getlength(w)/2,F.getlength(w)));x+=F.getlength(w)+SP
-def text(o,i,k):
-  t=i/FPS;y0=236
-  for q,ts,end,m,sh,r,cx,wd in items:
-    if not ts-.02<=t<end: continue
-    p=1-2**(-(t-ts+.02)/.035);ex=np.clip((end-t)/.07,0,1);z=1+.16*(1-p);w=ss(np.arange(W,dtype='float32'),cx-wd/2-60+(wd+120)*p-60,cx-wd/2-60+(wd+120)*p);w=1-w if p<.995 else np.ones(W,'float32')
-    A=np.float32([[z,0,cx-cx*z],[0,z,96-96*z]]);T=cv2.warpAffine(m*w,A,(W,200))[...,None]*ex;Sx=cv2.warpAffine(sh*w,A,(W,200))[...,None]*ex
-    o[y0:y0+200]=o[y0:y0+200]*(1-Sx)*(1-T)+(RED if r else CREAM)*T
-  return o
 cache={}
 def frame(i):
   k=shot(i);n=NAMES[k];t=i/FPS
@@ -167,20 +152,20 @@ def frame(i):
   fl,rel=field(f0,B_[j+2],T,j);bm=bikemask(T,j)
   up=np.array([[4,0,1.5],[0,4,1.5],[0,0,1.]]);Mu=M@up;wa=lambda q:cv2.warpAffine(q,Mu[:2] if Mu.shape[0]==3 else Mu,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
   L=M[:,:2]
-  if n in INTRO: sht=1.0
-  elif n in TANK: sht=1.6
-  else: sht=1.2+1.5*sp                                             # open shutter, in source frames
+  if n in INTRO: sht=0
+  elif n in TANK: sht=.7
+  else: sht=.55+.65*sp                                             # open shutter, in source frames
   world=(fl-rel)*(1-bm[...,None]) if n not in INTRO|TANK else fl*1.0
   v=wa(world.astype('float32'))@L.T.astype('float32')*sht
-  mg=np.hypot(v[...,0],v[...,1]);lim=150/np.maximum(mg,150);v*=lim[...,None]
+  mg=np.hypot(v[...,0],v[...,1]);lim=70/np.maximum(mg,70);v*=lim[...,None]
   v+=(wa((fl).astype('float32'))@L.T.astype('float32'))*0
   # radial pull towards the horizon: strong at the edges, on the cuts and at the drop
   cx,cy=W*.52,H*.16;rd=ss(np.hypot((xx-cx)/W,(yy-cy)/W),.10,.62);bmW=wa(bm)
   age=(i-CUT[k])/FPS;left=(CUT[k+1]-i)/FPS
-  if n in INTRO: r=.34*ss(t,4.62,4.98)**2 if n=='g2' else 0;rd=np.ones_like(rd)*.7 if r else rd;keep=1
-  elif n in TANK: r=.05*np.exp(-age/.04);keep=1
+  if n in INTRO: r=0;keep=1
+  elif n in TANK: r=.02*np.exp(-age/.04);keep=1
   else:
-    r=.014+.014*sp+.20*np.exp(-age/.05)+.14*np.exp(-left/.035)*(n!='crv')+.04*env(t,beats[::2],.08);keep=1-bmW*(1-.55*min(1,np.exp(-age/.05)+np.exp(-left/.035)))
+    r=.006+.006*sp+(.16 if n=='acc' else .08)*np.exp(-age/.05)+.05*np.exp(-left/.035)*(n!='crv')+.012*env(t,beats[::2],.08);keep=1-bmW*(1-.55*min(1,np.exp(-age/.05)+np.exp(-left/.035)))
   r=min(r,.34);vx=v[...,0]+(xx-cx)*r*rd*keep;vy=v[...,1]+(yy-cy)*r*rd*keep
   # fractional source time is folded into the same warp, so slow parts stay fluid
   full=wa(fl.astype('float32'))@L.T.astype('float32')*fr
@@ -190,7 +175,6 @@ def frame(i):
   if n not in INTRO:
     bl=cv2.GaussianBlur(cv2.resize(np.maximum(o-165,0),(W//8,H//8),interpolation=cv2.INTER_AREA),(0,0),5);o=o+cv2.resize(bl,(W,H))*np.float32([.22,.32,.48])
     fl_=.42*np.exp(-(t-D)/.10)*(t>=D)+(.55*np.exp(-(t-TUN)/.12)*(t>=TUN) if TUN else 0);o=o*(1+fl_+.05*env(t,beats[::2],.09))+fl_*np.float32([26,30,34])
-  o=text(o,i,k)
   o+=GR[i//2%4][(i*7)%60:(i*7)%60+H,(i*13)%60:(i*13)%60+W][...,None]*2.6
   if t<.35: o*=ss(t,0,.35)
   if t>T_-.35: o*=1-ss(t,T_-.35,T_-.03)
@@ -199,6 +183,6 @@ T_=T
 if only is not None:
   for i in only: cv2.imwrite(out%i,frame(i))
 else:
-  p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{FW}x{FH}','-r','120','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','17','-threads','1','-g','120','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',out],stdin=subprocess.PIPE);X=np.zeros((FH,FW,3),'uint8')
-  for i in range(a,b_): X[Y0:Y0+H]=frame(i);p.stdin.write(X.tobytes())
+  p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','120','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','7','-threads','1','-g','120','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',out],stdin=subprocess.PIPE)
+  for i in range(a,b_): p.stdin.write(frame(i).tobytes())
   p.stdin.close();sys.exit(p.wait())
