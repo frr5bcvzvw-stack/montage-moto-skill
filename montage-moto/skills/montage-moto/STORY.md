@@ -5,12 +5,14 @@
 ## Modèle
 - PNG vertical 2160 x 3840. Photo sur les 90 % du bas, ciel fondu au noir en haut.
 - « NOUVEAU » : police Anton, rouge `#B80E16`, 2000 px de large, haut des lettres à y=530, **derrière le casque** qui le recouvre un peu.
-- « RÉEL » : Anton, crème `#FFF7D6`, 1380 px de large, à y=2430, devant le pilote.
+- « RÉEL » : Anton, blanc, 1380 px de large, à y=2430, devant le pilote.
 - Rien d'important sous y=3160 ni au-dessus de y=500 (interface Instagram ; place pour le sticker Lien).
 - Couleurs du réel, un peu plus douces ; pull et casque gardés gris, bas assombri.
 
 ## Choix de l'image
 - Un passage du réel où le casque est bien visible avec du ciel au-dessus ; de préférence le logo du casque lisible, un regard de côté, une belle lumière.
+- **Image nettement différente des stories précédentes** (autre cadrage, pose, lieu ou lumière) : l'utilisateur a refusé une photo qui ressemblait à celle d'un autre projet.
+- « NOUVEAU » doit se lire : le casque ne recouvre que le bas des lettres. Sinon descendre la photo.
 - Regarder une dizaine d'images en planche avant de choisir. Flouter GPS et plaques lisibles.
 
 ## Avec une photo envoyée par l'utilisateur

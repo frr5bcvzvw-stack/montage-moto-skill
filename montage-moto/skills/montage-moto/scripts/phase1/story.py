@@ -58,9 +58,9 @@ def text(t,width,ytop,maxh=9999):
     f=F(f);b=f.getbbox('H');im=Image.new('L',(W,H),0);ImageDraw.Draw(im).text(((W-f.getlength(t))/2,ytop-b[1]),t,font=f,fill=255)
     print(t,f.size,'bas',ytop+b[3]-b[1]);m=np.asarray(im).astype('float32')[...,None]/255
     sh=np.clip(cv2.GaussianBlur(m,(0,0),16)*.4+cv2.GaussianBlur(m,(0,0),68)*.55,0,.65)[...,None];return m,sh
-CREAM=np.float32([214,247,255])/255; RED=np.float32([22,14,184])/255
+WHITE=np.float32([250,250,250])/255; RED=np.float32([22,14,184])/255
 m,sh=text('NOUVEAU',2000,530); B=P*(1-sh*.8); B=B*(1-m)+RED*m
 O=B*(1-A)+P*A
-m,sh=text('RÉEL',1380,2430); O=O*(1-sh); O=O*(1-m)+CREAM*m
+m,sh=text('RÉEL',1380,2430); O=O*(1-sh); O=O*(1-m)+WHITE*m
 O+=np.random.default_rng(1).normal(0,.008,(H,W,1))
 cv2.imwrite(OUT,(O.clip(0,1)*255).round().astype('uint8'))

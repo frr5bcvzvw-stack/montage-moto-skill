@@ -1,6 +1,6 @@
 ---
 name: "montage-moto"
-description: "À utiliser pour monter des vidéos moto ou auto pour Instagram : paroles synchronisées mot par mot en Cinzel, texte derrière le pilote, coupes rythmées, étalonnage réaliste. Contient les styles « Phase 1 » et « Phase 2 » (conduite en POV)."
+description: "À utiliser pour monter des vidéos moto ou auto pour Instagram : paroles synchronisées mot par mot, polices et animations nouvelles à chaque projet, texte derrière le pilote, coupes rythmées, étalonnage réaliste. Contient les styles « Phase 1 » et « Phase 2 » (conduite en POV)."
 ---
 
 # Montage moto pour Instagram
@@ -8,8 +8,9 @@ description: "À utiliser pour monter des vidéos moto ou auto pour Instagram : 
 Répondre en français, simplement. L'utilisateur travaille depuis un iPhone.
 
 ## Réglages validés
-Si l'utilisateur demande « Phase 1 », lire aussi `PHASE-1.md` : ce style est prioritaire (grosses lettres Anton crème et rouge, noir et blanc puis couleur au drop, aucun bruit de moto).
+Si l'utilisateur demande « Phase 1 », lire aussi `PHASE-1.md` : ce style est prioritaire (grosses paroles derrière le casque en blanc, rouge sang et noir, image en noir et blanc puis couleur au drop, musique seule).
 Si l'utilisateur demande « Phase 2 » ou un montage de conduite en POV, lire `PHASE-2.md` : intro à l'arrêt avec son étouffé, drop, effets de vitesse modérés sur la conduite seulement, paroles rouge sang en perspective, couleurs cinéma.
+**À chaque nouveau projet, changer les polices, les animations et l'affichage du texte ; garder les couleurs rouge sang, noir et blanc.** Lire `TEXTES.md`, qui liste ce qui a déjà été fait ; cette règle passe avant les polices et couleurs de texte indiquées ailleurs.
 Lire `REGLAGES.md` avant chaque montage et partir de ces réglages, sauf demande contraire. Scripts réutilisables dans `scripts/`.
 Avec chaque réel livré, fournir aussi automatiquement une story « Nouveau réel » faite à partir d'un passage de ce réel : lire `STORY.md`.
 
@@ -33,10 +34,10 @@ Seulement ce qui manque : les clips, le style (Phase 1, Phase 2, A, B ou C ; A p
 - Pour les plans de nuit ou au crépuscule : ambiance sombre et contrastée, sans écraser le pilote.
 
 ## Texte
-- Police Cinzel (majuscules à empattements) pour les paroles et tout texte incrusté, dans les trois styles.
+- Polices, animations et affichage nouveaux à chaque projet (`TEXTES.md`). Cinzel était la police des styles A, B et C.
 - Effets (particules, lueur) discrets et derrière le pilote : ils ne doivent jamais faire « cheap ».
-- Vérifier que les mots restent lisibles sur téléphone ; passer en Cinzel Bold si besoin.
-- Pas de lettrage gothique/metal, ni de police inspirée du logo CORVUXX.
+- Vérifier que les mots restent lisibles sur téléphone ; prendre une graisse plus épaisse si besoin.
+- Pas de police qui imite le logo CORVUXX.
 - Censurer les gros mots avec un astérisque sur une lettre.
 
 ## Son
