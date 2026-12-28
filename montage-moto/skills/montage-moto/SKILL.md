@@ -1,6 +1,6 @@
 ---
 name: "montage-moto"
-description: "À utiliser pour monter des vidéos moto ou auto pour Instagram : paroles synchronisées mot par mot en Cinzel, texte derrière le pilote, coupes rythmées, étalonnage réaliste."
+description: "À utiliser pour monter des vidéos moto ou auto pour Instagram : paroles synchronisées mot par mot en Cinzel, texte derrière le pilote, coupes rythmées, étalonnage réaliste. Contient le style « Phase 1 »."
 ---
 
 # Montage moto pour Instagram
@@ -8,10 +8,11 @@ description: "À utiliser pour monter des vidéos moto ou auto pour Instagram : 
 Répondre en français, simplement. L'utilisateur travaille depuis un iPhone.
 
 ## Réglages validés
+Si l'utilisateur demande « Phase 1 », lire aussi `PHASE-1.md` : ce style est prioritaire (grosses lettres Anton crème et rouge, noir et blanc puis couleur au drop, aucun bruit de moto).
 Lire `REGLAGES.md` avant chaque montage et partir de ces réglages, sauf demande contraire. Scripts réutilisables dans `scripts/`.
 
 ## À demander avant de commencer
-Seulement ce qui manque : les clips, le style (A, B ou C ; A par défaut), l'extrait audio ou les paroles avec leur minutage, la durée (environ 20 s avec 3 à 4 plans par défaut).
+Seulement ce qui manque : les clips, le style (Phase 1, A, B ou C ; A par défaut), l'extrait audio ou les paroles avec leur minutage, la durée (environ 20 s avec 3 à 4 plans par défaut).
 
 ## Format commun
 - Export 2K vertical 1440 x 2560, 120 i/s si la source le permet, MP4 H.264. Images filmées à l'horizontale en 16:9, centrées sur fond noir.
