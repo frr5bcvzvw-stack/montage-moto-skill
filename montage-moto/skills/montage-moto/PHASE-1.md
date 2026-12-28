@@ -24,7 +24,7 @@
 ## Son
 - **Aucun bruit de moto.** Musique seule, niveau régulier jusqu'au drop.
 - Intro étouffée qui s'ouvre avec le curseur de volume, courte montée, 70 ms de quasi-silence, impact discret au drop.
-- Une seule vidéo à livrer.
+- Une seule vidéo à livrer, avec la story « Nouveau réel » (`STORY.md`).
 
 ## Vie privée
 - Flouter l'écran du GPS (suivre le téléphone image par image) et toute plaque lisible.

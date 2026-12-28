@@ -1,0 +1,22 @@
+# Story « Nouveau réel » (modèle validé par l'utilisateur)
+
+À chaque réel demandé, livrer aussi cette story, sans attendre qu'on la demande : une vraie image d'un passage du réel, avec « NOUVEAU RÉEL ».
+
+## Modèle
+- PNG vertical 2160 x 3840. Photo sur les 90 % du bas, ciel fondu au noir en haut.
+- « NOUVEAU » : police Anton, rouge `#B80E16`, 2000 px de large, haut des lettres à y=530, **derrière le casque** qui le recouvre un peu.
+- « RÉEL » : Anton, crème `#FFF7D6`, 1380 px de large, à y=2430, devant le pilote.
+- Rien d'important sous y=3160 ni au-dessus de y=500 (interface Instagram ; place pour le sticker Lien).
+- Couleurs du réel, un peu plus douces ; pull et casque gardés gris, bas assombri.
+
+## Choix de l'image
+- Un passage du réel où le casque est bien visible avec du ciel au-dessus ; de préférence le logo du casque lisible, un regard de côté, une belle lumière.
+- Regarder une dizaine d'images en planche avant de choisir. Flouter GPS et plaques lisibles.
+
+## Fabrication
+`python scripts/phase1/story.py clip.mp4 TEMPS X sortie.png` depuis le dossier de travail (TEMPS en secondes dans le clip 4K, X = bord gauche du cadre de 1350 px dans l'image de 3840).
+Le script prend l'image la plus nette autour de TEMPS, fusionne ses voisines, agrandit avec Real-ESRGAN x4plus (environ 8 min sans carte graphique, donc en arrière-plan), puis pose le texte.
+Il faut `font/anton.ttf`, `m/birefnet_lite.onnx` et `m/x4d.onnx` (huggingface.co/imgdesignart/realesrgan-x4-onnx, dimensions d'entrée rendues libres avec `onnx`).
+Vérifier ensuite : lecture de « NOUVEAU », contour du casque, logo non déformé.
+
+Le PNG ne va jamais dans ce dépôt, qui est public.
