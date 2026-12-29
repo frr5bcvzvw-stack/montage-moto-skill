@@ -22,6 +22,7 @@ Avant le rendu complet, envoyer quelques images à l'utilisateur. Après la livr
 | Phase 1, vidéo 1 | Anton | deux lignes de chaque côté du casque | lettres de gauche à droite, léger rebond |
 | Phase 2, version 2 | Anton, contour noir | petite ligne + mot fort dessous, en perspective sur la route | voir `scripts/phase2/paroles.py` |
 | Phase 1, vidéo 2 | Anton + Pirata One (gothique) | petite ligne + mot fort dessous, à côté du casque | une par mot fort : doux, etire, resserre, tombe, tape, monte, joint, choc, tampon, coeur, vitesse, flou, glitch, tremble, arrache, neon, pique, vague, pop, tourne, essaie, echo, fend, infecte, barre |
+| Phase 1, vidéo 3 (bleu mélancolique, sans couleur au drop) | Archivo Black étendue + Protest Revolution (pinceau sec) | mots simples blancs à côté du casque ; mot fort au pinceau, penché de 4,5°, parfois seul et immense dans le ciel ou sur la route | mots simples : bandes horizontales qui s'emboîtent ; mots forts tracés au pinceau puis un effet : hesite, ecarte, grain, coule, contour, dechire, tunnel, vole, melange, vide, plume, envol, brise, poussiere |
 
 ## Pistes
 - Polices de base : condensée fine, extra large, machine à écrire, pochoir, serif élégant, arrondie épaisse.
