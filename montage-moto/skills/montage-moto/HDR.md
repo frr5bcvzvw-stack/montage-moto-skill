@@ -12,7 +12,9 @@ S'applique à tous les réels, Phase 1 et Phase 2. Cette règle passe avant les 
 - Temps mesuré : environ 9 min pour 10,5 s sur 4 cœurs, trois plans en parallèle.
 - Les aperçus se font avec `apercu.sh` (conversion en couleurs normales) ; faire valider quelques secondes en HDR sur l'iPhone avant la vidéo complète.
 
-## Effet nuit (validé : « Le rendu paraît bien »)
+## Effet nuit, seulement sur demande
+**Ne jamais l'appliquer par défaut** (« l'effet nuit c'est sur demande ») : sans demande de l'utilisateur, garder la lumière normale des clips. Rendu validé : « Le rendu paraît bien ».
+
 Script d'exemple : `scripts/hdr/comp.py` (détourage : `scripts/hdr/matte.py`).
 - Décor : ciel gris transformé en ciel bleu sombre, arbres en silhouette, nuages encore visibles, léger rouge sur la route.
 - Pilote un peu éclairé, mais **jamais « collé » sur le fond** (demande de l'utilisateur) : même teinte bleue que le décor, blancs du blouson retenus (environ 0,54 à 0,90 de la lumière), pas de liseré blanc, bord du détourage doux, lumière du ciel qui déborde sur les contours, décor proche un peu éclairé aussi.
