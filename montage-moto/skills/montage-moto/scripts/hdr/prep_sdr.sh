@@ -1,0 +1,2 @@
+# name start frames
+ffmpeg -v error -y -ss $2 -i clip/$4 -frames:v $3 -an -vf "scale=1920:1080:flags=lanczos,format=yuv420p10le,zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p" -c:v libx264 -preset veryfast -crf 8 -colorspace bt709 -color_primaries bt709 -color_trc bt709 w/$1.mp4

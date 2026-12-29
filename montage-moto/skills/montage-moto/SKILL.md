@@ -10,6 +10,7 @@ Répondre en français, simplement. L'utilisateur travaille depuis un iPhone.
 ## Réglages validés
 Si l'utilisateur demande « Phase 1 », lire aussi `PHASE-1.md` : ce style est prioritaire (grosses paroles derrière le casque en blanc, rouge sang et noir, image en noir et blanc puis couleur au drop, musique seule).
 Si l'utilisateur demande « Phase 2 » ou un montage de conduite en POV, lire `PHASE-2.md` : intro à l'arrêt avec son étouffé, drop, effets de vitesse modérés sur la conduite seulement, paroles rouge sang en perspective, couleurs cinéma.
+**Tous les réels se font en 4K HDR** (2160 x 3840, HEVC 10 bits HLG). Lire `HDR.md`, qui passe avant les formats 2K indiqués ailleurs et décrit aussi l'effet nuit.
 **À chaque nouveau projet, changer les polices, les animations et l'affichage du texte ; garder les couleurs rouge sang, noir et blanc.** Lire `TEXTES.md`, qui liste ce qui a déjà été fait ; cette règle passe avant les polices et couleurs de texte indiquées ailleurs.
 Lire `REGLAGES.md` avant chaque montage et partir de ces réglages, sauf demande contraire. Scripts réutilisables dans `scripts/`.
 Avec chaque réel livré, fournir aussi automatiquement une story « Nouveau réel » faite à partir d'un passage de ce réel : lire `STORY.md`.
