@@ -20,3 +20,9 @@ Script d'exemple : `scripts/hdr/comp.py` (détourage : `scripts/hdr/matte.py`).
 - Pilote un peu éclairé, mais **jamais « collé » sur le fond** (demande de l'utilisateur) : même teinte bleue que le décor, blancs du blouson retenus (environ 0,54 à 0,90 de la lumière), pas de liseré blanc, bord du détourage doux, lumière du ciel qui déborde sur les contours, décor proche un peu éclairé aussi.
 - Lueur de lampadaire qui passe sur le pilote à chaque coup de batterie.
 - Paroles rouge sang derrière le casque, avec un halo rouge discret dans le ciel.
+
+## Style « petits mots blancs + mot géant rouge » (essai du 29/12/2026, pas encore validé)
+Script : `scripts/hdr/style_blanc_rouge.py PLAN sortie(.png|.mp4) nuit|jour [image]`.
+- Mot fort en Roboto Serif 900 étiré en hauteur, rouge sang, derrière le pilote ; bords tremblants redessinés 8 fois par seconde. Petits mots en Abril Fatface, blancs (noirs si le ciel est clair).
+- Arrivée : flou de côté vers net en 0,1 s. Coupe : décor en négatif quelques images, pilote normal, deux fois au plus.
+- Image presque en noir et blanc, seuls les rouges restent. Pas de zoom, de vignette ni de flou de bord.
