@@ -28,7 +28,7 @@ def grade(f,k,n):
     o=y+c*(sat+(1.05-sat)*red)
     o=o+.05*np.sin(2*np.pi*np.clip(y,0,1))*-1*(y<1)     # leger contraste
     hi=np.clip(y-.80,0,1); return np.clip(o-hi*.35,0,1)
-SEUIL=dict(D=.47,E=.55,F=.55,K=.62,L=.62,S=.62)
+SEUIL=dict(T=.64,N=.64,D=.47,E=.55,F=.55,K=.62,L=.62,S=.62)
 def negatif(f,rouge,k):
     # negatif pixel par pixel ; le gris moyen est pousse vers le clair ou le sombre pour rester lisible
     c=SEUIL.get(k,.52); y=(f@Yw)[...,None]; u=sst(c-.07,c+.07,y)
