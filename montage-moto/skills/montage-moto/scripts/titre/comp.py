@@ -50,8 +50,8 @@ def gly(ch,n):   # lettre ramenee a 600 px de haut, largeur tenue
     f=fnt(n,640); b=f.getbbox(ch); im=Image.new('L',(b[2]-b[0]+4,b[3]-b[1]+4)); ImageDraw.Draw(im).text((2-b[0],2-b[1]),ch,font=f,fill=255)
     bb=im.getbbox(); im=im.crop(bb); w=int(np.clip(600*im.width/im.height,330,600)); return cv2.copyMakeBorder(np.asarray(im.resize((w,600),Image.LANCZOS)).astype('float32')/255,3,3,3,3,cv2.BORDER_CONSTANT)
 TIC=.7225/8
-def police(q,k=0):  # rafale tres rapide sur le coup (24/s) puis double-croche
-    i=int(q/.042) if q<.30 else 7+int((q-.30)/TIC); return POL[(i*7+k*3)%len(POL)]
+def police(q,k=0):  # flash tres bref sur le coup, puis la lettre se pose dans une police lisible
+    return POL[(int(q/.042)*7+k*3)%len(POL)] if q<.21 else 'DelaGothicOne'
 def pose(g,cx,cy,h,sx=1.,sy=1.,rot=0.):
     k=h/600; gh,gw=g.shape; c,s=np.cos(np.radians(rot)),np.sin(np.radians(rot)); a,b,d,e=k*sx*c,-k*sy*s,k*sx*s,k*sy*c
     M=np.float32([[a,b,cx-a*gw/2-b*gh/2],[d,e,cy-d*gw/2-e*gh/2]]); return cv2.warpAffine(g,M,(W,H),flags=cv2.INTER_AREA if k*max(sx,sy)<.9 else cv2.INTER_LINEAR)
@@ -111,15 +111,15 @@ def intro(t):
                 q=t-u
                 if 0<=q<.3: x0,x1=int(XI[i]-142),int(XI[i]+142); o[:,max(x0,0):x1]+=(SANG-BORD)*ex(q,15)
         for i in range(5):
-            l=lettre(i,t,fige=(3.47-G1[i]) if t>3.47 else None)
+            u=t-2.72-i*.03; l=lettre(i,t,fige=u if 0<=u<.21 else None)        # une seule seconde rafale, en vague
             if l is not None: m=np.maximum(m,l)
         o=mix(o,SANG if inv else NOIR,m)
-        return tranches(o,240*ex(t-3.139,17),9,4) if 0<=t-3.139<.17 else o
+        return o
     if t<6.081:                                                                                 # 2e phrase : chaque lettre devient une fenetre sur la route
         v=plan('O',t-4.247); o=uni(BORD); n=np.zeros((H,W),'float32'); w=n.copy()
         for i,u in enumerate(G2):
             if t>=u: w=np.maximum(w,lettre(i,t,G2,600))
-            else: n=np.maximum(n,pose(gly('LOSER'[i],POL[(3*i+1)%len(POL)]),XI[i],H/2,540,sx=min(1,272/(gly('LOSER'[i],POL[(3*i+1)%len(POL)]).shape[1]*.9))))
+            else: n=np.maximum(n,pose(gly('LOSER'[i],'DelaGothicOne'),XI[i],H/2,540,sx=min(1,272/(gly('LOSER'[i],'DelaGothicOne').shape[1]*.9))))
         o=mix(o,NOIR,n); return o*(1-w[...,None])+v*w[...,None]
     if t<6.40: return plan('E2',t-6.081+.4,punch(t-6.081,.05))                                    # accord : plein ecran
     return uni(NOIR)                                                                            # le son se tait, l'image aussi
@@ -130,7 +130,7 @@ def image(t):
         f,c=(BORD,NOIR) if t<8.21 else (NOIR,SANG) if t<8.60 else (SANG,NOIR) if t<8.96 else (BORD,NOIR); b=mix(uni(f),c,mot(t,T,175,290))
         Mv=np.float32([[.86,0,W*.07],[0,.86,D]]); a=cv2.warpAffine(mat('T',q),Mv,(W,H)); v=cv2.warpAffine(plan('T',q),Mv,(W,H)) if t>=7.148 else uni(NOIR)
         o=b*(1-a[...,None])+v*a[...,None]
-        for h0 in (8.21,8.60,8.96):
+        for h0 in ():
             if 0<=t-h0<.16: o=tranches(o,190*ex(t-h0,18),9,int(h0*100))
         if t>9.20:                               # volets qui se ferment dans le silence
             for j in range(6):
@@ -147,7 +147,7 @@ def image(t):
         q=t-11.15; v=plan('A',q); a=mat('A',q); return paroles_a(t,v,a)
     if t<18.34:
         q=t-14.40; v=plan('B',q,punch(q,.03) if q<.4 else 1); a=mat('B',q); o=paroles_b(t,v,a)
-        for h0,f,c in ((18.01,BORD,NOIR),(18.21,SANG,NOIR)):
+        for h0,f,c in ((18.21,BORD,NOIR),):
             if 0<=t-h0<.10: o=uni(f)*(1-a[...,None])+c*a[...,None]
         return o
     if t<19.79:                                  # quatre lames, une par note
@@ -167,10 +167,10 @@ def image(t):
         return v
     if t<22.71:
         q=t-22.0; v=plan('D6',q,punch(q,.04) if q<.4 and not .17<q<.31 else 1); a=mat('D6',q)
-        return uni(BORD)*(1-a[...,None])+v*a[...,None] if .19<=q<.30 else v
+        return v
     if t<23.44: return plan('D7',t-22.71,punch(t-22.71,.04))
     if t<24.20:
-        v=plan('D8',t-23.44,punch(t-23.44,.04)); return tranches(v,260*ex(t-23.80,12),8,5) if 23.80<=t<24.1 else v
+        v=plan('D8',t-23.44,punch(t-23.44,.04)); return v
     if t<24.52: return plan('D9',t-24.20,punch(t-24.20,.04))
     o=None
     if t<26.25:                                  # grille : une case par coup, puis fondu
@@ -203,7 +203,7 @@ def paroles_b(t,v,a):
         q=t-14.45; 
         if q>0: o=mix(o,NOIR,pt(txt("IT'S",180,w=530),45,110,1,max(elast(q),.02))*f1)
         q=t-14.72
-        if q>0: o=mix(o,SANG,pt(txt("NOW",190,('DelaGothicOne','GasoekOne','Chango','BowlbyOne')[int(q/.06)%4],w=440),945,95,1+.8*ex(q,14),1+.8*ex(q,14),.5,.5)*f1)
+        if q>0: o=mix(o,SANG,pt(txt("NOW",190,('DelaGothicOne','GasoekOne','Chango','BowlbyOne')[int(q/.06)%4 if q<.24 else 0],w=440),945,95,1+.8*ex(q,14),1+.8*ex(q,14),.5,.5)*f1)
     f2=dur(t,15.10,16.95)
     if f2>0:
         q=t-15.10; o=mix(o,NOIR,pt(txt("OR",180,w=380),150,110,1,max(elast(q),.02))*f2)

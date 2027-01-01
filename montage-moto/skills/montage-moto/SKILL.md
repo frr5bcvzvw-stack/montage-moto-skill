@@ -8,6 +8,9 @@ description: "À utiliser pour monter des vidéos moto ou auto pour Instagram : 
 Répondre en français, simplement. L'utilisateur travaille depuis un iPhone.
 
 ## Réglages validés
+**À chaque demande de réel, avant de monter : demander la durée, et montrer les 5 profils de couleurs enregistrés** (planche faite avec `scripts/couleurs/essais.py` sur les nouveaux clips), en indiquant celui que l'ambiance du son conseille.
+Montage dynamique mais pas trop chargé, agréable à regarder : effets sur les temps forts seulement, peu de flashs, texte lisible tout de suite.
+
 Si l'utilisateur demande « Phase 1 », lire aussi `PHASE-1.md` : ce style est prioritaire (grosses paroles derrière le casque en blanc, rouge sang et noir, image en noir et blanc puis couleur au drop, musique seule).
 Si l'utilisateur demande « Phase 2 » ou un montage de conduite en POV, lire `PHASE-2.md` : intro à l'arrêt avec son étouffé, drop, effets de vitesse modérés sur la conduite seulement, paroles rouge sang en perspective, couleurs cinéma.
 

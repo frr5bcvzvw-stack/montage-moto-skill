@@ -14,3 +14,4 @@ Ordre : `plans.py` (choix des extraits), `ext.sh`, `matte.py`, `son.py`, `planch
 ## Effets sonores pris dans un extrait modèle
 - `effets.py` : si on possède la même musique, retrouver sa vitesse et son décalage dans l'extrait (corrélation des enveloppes graves, `iso.py`), puis soustraire son spectre ; ce qui reste est l'effet ajouté. Vérifier que chaque son n'existe pas déjà dans la chanson.
 - `mixe.py` : un effet par animation, attaque calée à la milliseconde, varié d'un clic à l'autre, sous le niveau de la musique, limiteur doux à la fin. Bip dans les silences, rafale de déclics quand les polices défilent, déclic sur les coupes.
+- Retour de l'utilisateur : « dynamique mais pas trop chargé ». Police en rafale 0,2 s sur le coup puis lettre posée ; environ 35 effets sonores pour 30 s au maximum.
