@@ -6,6 +6,7 @@ Inspiré d'un réel de nuit envoyé par l'utilisateur (01/01/2027) : 22 s, 20 pl
   - Ciel presque uni et neutre, légère brume à l'horizon ; arbres en silhouettes.
   - Pilote : lumière de face quand le lampadaire arrive, puis liseré dans le dos quand il est passé ; bras qui tombent dans l'ombre ; reflet qui glisse sur le casque.
   - Lampadaires : cœur blanc, halo peu coloré, un sur quatre chaud, un passage par temps ; ils éclairent la route.
+  - Même exposition d'un plan à l'autre : gain mesuré sur le torse (`expo`, réglage `CIBLE`), sinon le sweat paraît noir dans un plan et gris clair dans le suivant.
   - Finition commune au pilote et au décor : même halo d'objectif, même noir, même grain.
 - **Mots** : un seul à la fois, énorme, derrière le casque, changement sec sur la voix. Russo One en blanc pour les phrases, New Rocker (proche du lettrage CORVUXX) en rouge pour les mots forts ; cyan une seule fois. La première version mélangeait six polices : changée à la demande de l'utilisateur.
 - **Lisibilité** : le mot s'ouvre autour du casque, qui cache au plus un quart des deux lettres voisines.

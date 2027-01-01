@@ -83,10 +83,15 @@ def tete(n):                     # centre et haut du casque pendant le plan, lis
     for q in Q:
         m=source(n,q)[1]>.5;r=m[120:240].sum(0).astype('float32');r[:380]=0;r[1120:]=0;c=(r*np.arange(W)).sum()/max(r.sum(),1);col=m[:,int(c)];O.append((c,float(np.argmax(col)) if col.any() else 60.))
     O=np.array(O);k=np.ones(3)/3;return Q,np.convolve(np.pad(O[:,0],1,'edge'),k,'valid'),np.convolve(np.pad(O[:,1],1,'edge'),k,'valid')
+CIBLE=.0100
+@functools.lru_cache(None)
+def expo(n):                     # CIBLE : clarte du torse ; meme exposition du pilote d'un plan a l'autre, mesuree sur le torse
+    if P[n][2]==1: return 1.
+    d=P[n][1]-P[n][0];c=int(tete(n)[1].mean());v=[np.median((lin(source(n,d*k)[0][480:720,c-130:c+130])@Y)) for k in (.1,.5,.9)];return float(np.clip(CIBLE/np.mean(v),.5,2.6))
 def nuit(x,al,t,n):
     al=np.clip((al-(.30 if P[n][2]==1 else .12))/(.66 if P[n][2]==1 else .86),0,1);al=al*al*(3-2*al);E=lin(x);y=E@Y;l=x@Y;gris=y[...,None];E=gris+(E-gris)*.44
     # --- decor
-    ciel=dn(sst((l-.40)/.16)*(1-al));nr=dn(1-al);S=up(gb(ciel,5)/(gb(nr,5)+.02));bas=sst((YY-H*.50)/(H*.20))*(1-sst((S-.25)/.4));mc=sst((l-.37)/.17)*(1-bas)
+    ciel=dn(sst((l-.40)/.16)*(1-al));nr=dn(1-al);S=up(gb(ciel,5)/(gb(nr,5)+.02))*((1-sst((YY-H*.68)/(H*.10))) if n=='C' else 1);bas=sst((YY-H*.50)/(H*.20))*(1-sst((S-.25)/.4));mc=sst((l-.37)/.17)*(1-bas)
     F,HA,AM,PO=decor_lum(t,n);F=up(F);HA=up(HA);AM=up(AM);po=gb(PO.astype('float32')/255,.9)[...,None]
     br=np.exp(-np.abs(VY+20-YY)/150.)                                    # brume claire a l'horizon
     nu=np.clip(l/(up(gb(dn(l*mc),14)/(gb(dn(mc),14)+.02))+.02),.7,1.3)
@@ -108,7 +113,7 @@ def nuit(x,al,t,n):
         if 0<v<1:
             an=np.radians(20+70*v);hx=cx+s*(18+82*np.sin(an)*v);hy=ty+26+62*v+34*v*v;w=np.sin(np.pi*v)
             u1=((XX-hx)*np.cos(s*an*.8)+(YY-hy)*np.sin(s*an*.8))/(15+4*v);u2=(-(XX-hx)*np.sin(s*an*.8)+(YY-hy)*np.cos(s*an*.8))/3.2;SP+=(.15*w*np.exp(-(u1*u1+u2*u2))+.010*w*np.exp(-((XX-hx)**2+(YY-hy)**2)/(2*24**2)))[...,None]*c
-    ea=np.minimum(E,.15);ea=ea*(ea@Y/.06+.25)[...,None]**.22
+    ea=E*expo(n);ea=ea/(1+np.maximum(ea@Y-.05,0)/.12)[...,None];ea=ea*(ea@Y/.06+.25)[...,None]**.22
     su=ea*(1-.72*bord)[...,None]*LU+(.012+.10*np.minimum(y,.12))[...,None]*RI*.36*al[...,None]**2*(.4 if P[n][2]==1 else 1)+SP+f32([.00022,.00032,.00042])
     return fd,su,al,d1
 # ---- texte
@@ -144,6 +149,7 @@ def lettres(k,n):      # une couche par lettre ; le mot passe derriere le casque
     for _ in range(14):
         G=[glyphe(c,po,int(h*ech)) for c in L];w=[g[3]+tr for g in G];best=None
         for s in range(1,len(L)):
+            if tx=='CALIFORNIA' and s!=5: continue
             if L[s]=="'" or (s==1 and L[0]=="'"): continue
             cg,cd=min(.27*w[s-1],56),min(.27*w[s],56);a,b=sum(w[:s]),sum(w[s:]);x0=i+cg-a;x1=j-cd+b;dep=max(34-x0,0)+max(x1-(W-34),0);v=dep*4+abs(x0-(W-x1))*.5
             if best is None or v<best[0]: best=(v,s,x0,j-cd,dep)
