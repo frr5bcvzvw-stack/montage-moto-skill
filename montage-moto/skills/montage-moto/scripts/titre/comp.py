@@ -86,38 +86,49 @@ def boite(b,im,x0,y0,x1,y1):
 def mini(im,x0,y0,x1,y1,b):
     x0,y0,x1,y1=map(int,(x0,y0,x1,y1)); w,h=x1-x0,y1-y0; k=max(w/W,h/H); r=cv2.resize(im,(round(W*k),round(H*k)),interpolation=cv2.INTER_AREA); ox=(r.shape[1]-w)//2; oy=(r.shape[0]-h)//2; b[y0:y1,x0:x1]=r[oy:oy+h,ox:ox+w]; return b
 def punch(q,a=.05): return 1+a*ex(q,9)
+# --- intro : un grattement de guitare = une lettre (attaques mesurees sur le son)
+G1=[.243,1.357,1.552,1.721,1.915]; G2=[4.247,4.440,4.627,5.214,5.368]; G3=[6.813,7.148,7.355,7.522,7.708]; XI=[150,435,720,1005,1290]
+def lettre(i,t,T=G1,h=540,cy=H/2,fige=None):   # chaque lettre a son entree, puis reste a sa place
+    q=t-T[i]
+    if q<0: return None
+    g=gly('LOSER'[i],police(fige if fige is not None else q,i)); k=min(1,272/(g.shape[1]*h/600)); x=XI[i]; e=ex(q,17)
+    for u in T[i+1:]:
+        if t>=u: k*=1+.035*ex(t-u,14); h*=1+.035*ex(t-u,14)                                     # le mot entier tressaute a chaque grattement suivant
+    if T is not G1 or i==0: return pose(g,x,cy,h,sx=k*(1+.9*e),sy=1+.9*e)                       # claque
+    if i==1: return pose(g,x,cy-230*ex(q,30),h,sx=k,rot=-55*ex(q,30))                                        # tombe en tournant
+    if i==2: m=pose(g,x,cy,h,sx=k); d=int(170*ex(q,30)); a,b=m[:H//2],m[H//2:]; o=np.zeros_like(m); o[:H//2,d:]=a[:,:W-d]; o[H//2:,:W-d]=b[:,d:]; return o   # deux moities qui se rejoignent
+    if i==3:                                                                                    # trois barres tirees l'une apres l'autre
+        m=pose(g,x,cy,h,sx=k); o=np.zeros_like(m)
+        for n in range(3): y0,y1=int(H/2-h/2-20+n*(h+40)/3),int(H/2-h/2-20+(n+1)*(h+40)/3); u=cl((q+.03-n*.02)/.05); o[max(y0,0):y1,:int(x-170+340*u)]=m[max(y0,0):y1,:int(x-170+340*u)]
+        return o
+    return pose(g,x,cy,h,sx=k*max(.03,abs(np.cos(min(.35+q/.14,1)*np.pi*1.5+np.pi/2))) if q<.14 else k)   # se retourne
+def intro(t):
+    if t<G1[0]: return uni(NOIR)
+    if t<4.247:
+        inv=t>=3.139; o=uni(NOIR if inv else BORD); m=np.zeros((H,W),'float32')
+        if not inv:
+            for i,u in enumerate(G1):                                                           # la colonne de la lettre s'eclaire sur le coup
+                q=t-u
+                if 0<=q<.3: x0,x1=int(XI[i]-142),int(XI[i]+142); o[:,max(x0,0):x1]+=(SANG-BORD)*ex(q,15)
+        for i in range(5):
+            l=lettre(i,t,fige=(3.47-G1[i]) if t>3.47 else None)
+            if l is not None: m=np.maximum(m,l)
+        o=mix(o,SANG if inv else NOIR,m)
+        return tranches(o,240*ex(t-3.139,17),9,4) if 0<=t-3.139<.17 else o
+    if t<6.081:                                                                                 # 2e phrase : chaque lettre devient une fenetre sur la route
+        v=plan('O',t-4.247); o=uni(BORD); n=np.zeros((H,W),'float32'); w=n.copy()
+        for i,u in enumerate(G2):
+            if t>=u: w=np.maximum(w,lettre(i,t,G2,600))
+            else: n=np.maximum(n,pose(gly('LOSER'[i],POL[(3*i+1)%len(POL)]),XI[i],H/2,540,sx=min(1,272/(gly('LOSER'[i],POL[(3*i+1)%len(POL)]).shape[1]*.9))))
+        o=mix(o,NOIR,n); return o*(1-w[...,None])+v*w[...,None]
+    if t<6.40: return plan('E2',t-6.081+.4,punch(t-6.081,.05))                                    # accord : plein ecran
+    return uni(NOIR)                                                                            # le son se tait, l'image aussi
 def image(t):
-    if t<.24: return uni(NOIR)
-    if t<1.35:                                   # L : claque sur le bordeaux
-        q=t-.24; r=-7 if t>.52 else 0; r+=3*ex(q,8)*np.sin(q*70)
-        return mix(uni(BORD),NOIR,let('L',q,W/2,H/2,640,sx=1+.9*ex(q,15),sy=1+.9*ex(q,15),rot=r))
-    if t<3.12:                                   # O : fenetre sur la video, echos bordeaux
-        q=t-1.35; b=uni(NOIR); v=plan('O',q); z=1+.02*q; u=ss((t-2.72)/.40)
-        for j,(h0,s) in enumerate(((1.90,2.3),(1.71,1.8),(1.53,1.38))):
-            if t>h0: p=t-h0; b=mix(b,BORD*(1.0-.24*j if j<3 else 1),let('O',p,W/2,H/2,600,k=j+1,sx=s*(1-.2*ex(p,12)),sy=s*(1-.2*ex(p,12)))*(1-u))
-        k=z*(1+10*u*u); m=let('O',q,W/2,H/2,620,sx=k*(1.25+.6*ex(q,14)),sy=k*(1+.6*ex(q,14))); m=np.maximum(m,cl(u*1.8-.35))
-        return b*(1-m[...,None])+v*m[...,None]
-    if t<4.24:                                   # S : coupee en deux, cotes inverses au contretemps
-        q=t-3.12; inv=t>3.47; p=t-3.47 if inv else q; v=plan('S',q); b=uni(BORD); g=W//2
-        d=int((430 if not inv else -210)*ex(p,11)); m=let('S',q,W/2,H/2,690,sx=1.25); m=np.vstack([np.roll(m[:H//2],d,1),np.roll(m[H//2:],-d,1)])
-        if inv: b[:,:g]=v[:,:g]
-        else: b[:,g:]=v[:,g:]
-        c=uni(NOIR); (c[:,:g] if inv else c[:,g:])[:]=BORD*1.12
-        return b*(1-m[...,None])+c*m[...,None]
-    if t<6.09:                                   # E : ses trois barres deviennent trois ecrans
-        q=t-4.24; b=uni(BORD); b=mix(b,NOIR,let('E',q,320,H/2,650,sx=1-.5*ex(q,14)))
-        for j,(h0,n,s) in enumerate(((4.24,'E1',1),(4.62,'E2',-1),(5.35,'E3',1))):
-            if t>=h0:
-                u=1-ex(t-h0,13); v=plan(n,t-4.24); y=80+j*223; st=v[(150,150,170)[j]:(150,150,170)[j]+204][:, 290:1100]; x=int(610+(1-u)*900); w=min(810,W-x)
-                if w>0: b[y:y+204,x:x+w]=st[:,:w]
-        return b
-    if t<6.80:                                   # R : se retourne comme une carte
-        q=t-6.09; s=abs(np.cos(min(q/.20,1)*np.pi*1.5+np.pi/2)) if q<.2 else 1; inv=t>6.42
-        return mix(uni(NOIR if inv else BLANC),SANG if inv else NOIR,let('R',q,W/2,H/2,660,sx=max(s,.03)*1.1,rot=6 if inv else 0))
+    if t<6.813: return intro(t)
     if t<10.03:                                  # titre complet derriere le pilote
-        q=t-6.80; D=250; T=[7.14,7.32,7.50,7.70,7.88]
+        q=t-6.80; D=250; T=G3
         f,c=(BORD,NOIR) if t<8.21 else (NOIR,SANG) if t<8.60 else (SANG,NOIR) if t<8.96 else (BORD,NOIR); b=mix(uni(f),c,mot(t,T,175,290))
-        Mv=np.float32([[.86,0,W*.07],[0,.86,D]]); a=cv2.warpAffine(mat('T',q),Mv,(W,H)); v=cv2.warpAffine(plan('T',q),Mv,(W,H)) if t>=7.14 else uni(BLANC if t<6.86 else NOIR)
+        Mv=np.float32([[.86,0,W*.07],[0,.86,D]]); a=cv2.warpAffine(mat('T',q),Mv,(W,H)); v=cv2.warpAffine(plan('T',q),Mv,(W,H)) if t>=7.148 else uni(NOIR)
         o=b*(1-a[...,None])+v*a[...,None]
         for h0 in (8.21,8.60,8.96):
             if 0<=t-h0<.16: o=tranches(o,190*ex(t-h0,18),9,int(h0*100))

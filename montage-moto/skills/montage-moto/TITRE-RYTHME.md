@@ -2,7 +2,7 @@
 
 Réel de 30 s, 2K HDR (1440 x 2560, image 16:9 centrée), 120 i/s. Scripts : `scripts/titre/`.
 
-- **Intro** : une lettre du titre par coup de guitare, fond bordeaux, lettre noire, une animation différente à chaque lettre (claque, fenêtre sur la vidéo, coupe en deux, barres-écrans, retournement), puis le titre entier derrière le pilote détouré.
+- **Intro** : les lettres tombent sur les **tout premiers grattements** de guitare, une par attaque (mesurées avec `gratte.py`), et restent à l'écran pour former le titre ; fond bordeaux, lettres noires, une entrée différente par lettre. À chaque phrase de guitare suivante, le titre revient autrement : lettres-fenêtres sur la route, puis titre derrière le pilote. L'utilisateur a refusé une première version où chaque lettre, seule en plein écran, attendait un coup plus lointain.
 - **Polices en rafale** : chaque lettre change de police 24 fois par seconde sur le coup, puis à la double-croche. Seule la police change, pas la couleur : pas de stroboscope.
 - **Transitions sur les notes** : lames verticales, panneau central, silhouette du pilote, tranches, grille de lettres.
 - **Paroles** : Dela Gothic One, noir et rouge sang, derrière le pilote, dans l'image.

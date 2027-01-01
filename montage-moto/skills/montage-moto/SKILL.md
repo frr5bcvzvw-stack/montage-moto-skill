@@ -11,6 +11,8 @@ Répondre en français, simplement. L'utilisateur travaille depuis un iPhone.
 Si l'utilisateur demande « Phase 1 », lire aussi `PHASE-1.md` : ce style est prioritaire (grosses paroles derrière le casque en blanc, rouge sang et noir, image en noir et blanc puis couleur au drop, musique seule).
 Si l'utilisateur demande « Phase 2 » ou un montage de conduite en POV, lire `PHASE-2.md` : intro à l'arrêt avec son étouffé, drop, effets de vitesse modérés sur la conduite seulement, paroles rouge sang en perspective, couleurs cinéma.
 
+Pour les couleurs de chaque réel, lire `COULEURS.md` : 5 profils cinéma choisis selon l'ambiance du son, ou nommés par l'utilisateur (WARM, DARK, TEAL, CLEAN, MOODY).
+
 Si l'utilisateur demande un titre lettre par lettre calé sur le tempo, lire `TITRE-RYTHME.md`.
 **À chaque nouveau projet, changer les polices, les animations et l'affichage du texte ; garder les couleurs rouge sang, noir et blanc.** Lire `TEXTES.md`, qui liste ce qui a déjà été fait ; cette règle passe avant les polices et couleurs de texte indiquées ailleurs.
 Lire `REGLAGES.md` avant chaque montage et partir de ces réglages, sauf demande contraire. Scripts réutilisables dans `scripts/`.
