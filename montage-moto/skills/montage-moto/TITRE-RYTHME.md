@@ -10,3 +10,7 @@ Réel de 30 s, 2K HDR (1440 x 2560, image 16:9 centrée), 120 i/s. Scripts : `sc
 - **Étalonnage cinéma** (`plan()` dans `comp.py`) : courbe douce, ombres bleu pétrole, hautes lumières dorées, saturation retenue, grain fin à 24 i/s ; images filmées seulement, le signal reste en HLG.
 
 Ordre : `plans.py` (choix des extraits), `ext.sh`, `matte.py`, `son.py`, `planche.sh` (aperçus), `rendu.sh`. Les temps sont propres à ce projet : à mesurer de nouveau pour chaque musique.
+
+## Effets sonores pris dans un extrait modèle
+- `effets.py` : si on possède la même musique, retrouver sa vitesse et son décalage dans l'extrait (corrélation des enveloppes graves, `iso.py`), puis soustraire son spectre ; ce qui reste est l'effet ajouté. Vérifier que chaque son n'existe pas déjà dans la chanson.
+- `mixe.py` : un effet par animation, attaque calée à la milliseconde, varié d'un clic à l'autre, sous le niveau de la musique, limiteur doux à la fin. Bip dans les silences, rafale de déclics quand les polices défilent, déclic sur les coupes.

@@ -13,11 +13,11 @@ V = lambda *a: np.float32(a)
 # expo : luminosite mediane visee | omb/moy/hau : teinte des ombres, tons moyens, hautes lumieres (R,G,B)
 # sat, bleu, vert, chaud : saturation generale et par famille | petrole : ciel tire vers le cyan | neutre : part de dominante corrigee
 PROFILS = {
- 'WARM':  dict(nom='CINEMATIC WARM', cont=1.06, pivot=.40, noir=.016, haut=.90, expo=.44, omb=V(.010,.001,-.008), moy=V(.027,.006,-.032), hau=V(.034,.010,-.064), sat=.94, bleu=.40, vert=.74, chaud=1.10, petrole=.25, neutre=.15, grain=.0055),
- 'DARK':  dict(nom='DARK CINEMATIC', cont=1.30, pivot=.46, noir=.000, haut=.80, expo=.24, omb=V(-.018,.002,.018), moy=V(-.012,.001,.012), hau=V(-.003,.001,.001), sat=.70, bleu=.72, vert=.55, chaud=.92, petrole=.45, neutre=.25, grain=.0075),
+ 'WARM':  dict(nom='CINEMATIC WARM', cont=1.06, pivot=.40, noir=.016, haut=.90, expo=.44, omb=V(.040,-.010,-.008), moy=V(.044,-.002,-.034), hau=V(.040,.006,-.062), sat=.94, bleu=.40, vert=.74, chaud=1.10, petrole=.25, neutre=.15, grain=.0055),
+ 'DARK':  dict(nom='DARK CINEMATIC', cont=1.30, pivot=.46, noir=.000, haut=.80, expo=.24, omb=V(-.028,-.004,.042), moy=V(-.026,-.002,.036), hau=V(-.014,.000,.018), sat=.70, bleu=.80, vert=.50, chaud=.88, petrole=.10, neutre=.25, grain=.0075),
  'TEAL':  dict(nom='TEAL & ORANGE', cont=1.18, pivot=.42, noir=.006, haut=.91, expo=.40, omb=V(-.024,.005,.018), moy=V(.002,.000,-.002), hau=V(.032,.004,-.044), sat=1.06, bleu=.92, vert=.62, chaud=1.24, petrole=.85, neutre=.20, grain=.0050),
  'CLEAN': dict(nom='CLEAN FILMIC', cont=1.04, pivot=.42, noir=.008, haut=.94, expo=.43, omb=V(0,0,0), moy=V(0,0,0), hau=V(.003,.001,-.003), sat=.90, bleu=.84, vert=.88, chaud=1.00, petrole=.08, neutre=.60, grain=.0035),
- 'MOODY': dict(nom='MOODY CINEMATIC', cont=.98, pivot=.40, noir=.026, haut=.76, expo=.33, omb=V(-.006,.001,.008), moy=V(0,0,0), hau=V(.004,.001,-.004), sat=.44, bleu=.52, vert=.72, chaud=.95, petrole=.35, neutre=.10, grain=.0085),
+ 'MOODY': dict(nom='MOODY CINEMATIC', cont=.98, pivot=.40, noir=.026, haut=.76, expo=.33, omb=V(-.022,.018,-.006), moy=V(-.016,.018,-.012), hau=V(-.002,.014,-.018), sat=.50, bleu=.48, vert=.95, chaud=.90, petrole=.90, neutre=.10, grain=.0085),
 }
 def _masques(x, l):
     r, g, b = x[..., :1], x[..., 1:2], x[..., 2:]
@@ -33,7 +33,7 @@ def _courbe(l, p, a, f):
     g = np.clip((p['expo']/max(a['mediane'], .08))**.35, .80, 1.16); l = l*(1+(g-1)*f)
     k = 1+(p['cont']-1)*f*(1.15 if a['blanc']-a['noir'] < .55 else 1.0)*(.88 if a['blanc']-a['noir'] > .85 else 1.0)
     u = np.clip(l, 0, 1.25); pv = p['pivot']; s = np.where(u < pv, pv*(u/pv)**k, 1-(1-pv)*(np.maximum(1-u, 0)/(1-pv))**k)
-    h = 1+(p['haut']-1)*f; d = h-.24; s = np.where(s > d, d+(h-d)*np.tanh((s-d)/(h-d)), s)
+    h = 1+(p['haut']-1)*f; d = h-.24; s = s+f*(np.where(s > d, d+(h-d)*np.tanh((s-d)/(h-d)), s)-s)
     return p['noir']*f*(1-np.clip(s/.35, 0, 1))**2+s
 _G = None
 def _grain(shape, i):
