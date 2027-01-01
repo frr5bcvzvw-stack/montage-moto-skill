@@ -23,7 +23,7 @@ def courbe(L,gain):
     s=s*.92+L*.08;return np.where(s>.80,.80+.145*np.tanh((s-.80)/.155),s)
 def grade(x,st,cx=.5,cy=.5,r=.62,force=1.,ciel=1.):
     """x : 0..1 gamma bt709 -> lineaire bt709 (1 = blanc diffus, lampes au-dessus)"""
-    H,W=x.shape[:2];o=oklab(lin(x));L=o[...,0]
+    H,W=x.shape[:2];o=oklab(lin(x));L=o[...,0];mx0=x.max(-1)
     a=o[...,1]-(st['dom'][0]-CIB[0])*1.0*ss(L/.3);b=o[...,2]-(st['dom'][1]-CIB[1])*1.0*ss(L/.3)
     # relief : matiere moyenne + detail fin, sans halo (filtre guide)
     g1=guide(L,max(3,W//55),.0016);g0=guide(L,max(1,W//480),.0004)
@@ -45,7 +45,14 @@ def grade(x,st,cx=.5,cy=.5,r=.62,force=1.,ciel=1.):
     # bascule : ombres bleu petrole, lumieres a peine chaudes
     om=(1-ss((L2-.06)/.40))*ss(L2/.07);ha=ss((L2-.50)/.35)*(1-hl)
     a=a-.0060*om+.0015*ha;b=b-.0085*om+.0060*ha
-    c2=np.hypot(a,b);k=np.minimum(1,(.055+L2*.42)/np.maximum(c2,1e-4));z=np.stack([L2,a*k,b*k],-1).astype('float32')
+    c2=np.hypot(a,b);k=np.minimum(1,(.055+L2*.42)/np.maximum(c2,1e-4));a=a*k;b=b*k
+    # bordeaux / rouge sang : plus dense et plus lumineux que tout le reste ; feuillage d'automne tire vers le bordeaux
+    c3=np.hypot(a,b);h3=np.degrees(np.arctan2(b,a));rg=np.exp(-((h3-20)/17)**2)*ss((c3-.022)/.05)
+    au=np.exp(-((h3-46)/16)**2)*ss((c3-.018)/.03)*(1-ss((L2-.46)/.12))*(1-ss((mx0-.80)/.1))
+    h4=np.radians(h3+(19-h3)*np.maximum(.55*rg,.72*au));g3=1+.58*rg+.80*au;pl=.100+L2*.40
+    c4=np.minimum(c3*g3,np.maximum(pl,c3));a=c4*np.cos(h4);b=c4*np.sin(h4);L2=L2*(1+.085*rg*ss(c3/.10)+.16*au)
+    ne=(1-np.maximum(rg,au))*(1-ora)*.16;a=a*(1-ne);b=b*(1-ne)
+    z=np.stack([L2,a,b],-1).astype('float32')
     y=np.maximum(delab(z),0)
     # lampes : elles depassent le blanc (HDR), avec un halo d'objectif discret
     mx=x.max(-1);sat=ss((c-.12)/.07)*ss((mx-.72)/.2)*np.maximum(ro,.6*ora)
@@ -63,3 +70,14 @@ def hlg(y):
 def sdr(y):
     """apercu sdr"""
     l=(y@Y)[...,None];m=y.max(-1,keepdims=True);k=np.where(m>.8,(.8+.2*np.tanh((m-.8)/.6))/np.maximum(m,1e-6),1);return cl(y*k)**(1/2.4)
+def joyeux(x,st):
+    """ambiance dessin anime : claire, chaude, coloree, contraste doux"""
+    H,W=x.shape[:2];o=oklab(lin(x));L=o[...,0];a=o[...,1]-st['dom'][0]*ss(L/.3);b=o[...,2]-st['dom'][1]*ss(L/.3)
+    g1=guide(L,max(3,W//55),.0016);L=g1+(L-g1)*1.22
+    L=np.maximum(L,0)*min(.54/max(st['med'],.1),1.30);L=.045+.955*np.power(np.clip(L,0,1.2),.90);L=np.where(L>.84,.84+.13*np.tanh((L-.84)/.13),L)
+    c=np.hypot(a,b);k=1+.45*ss((c-.02)/.05);a=a*k;b=b*k
+    yy=np.linspace(0,1,H,dtype='float32')[:,None];ciel=ss((o[...,0]-.80)/.14)*(1-ss((c-.05)/.04))*(1-ss((yy-st.get('hor',.40))/st.get('dh',.25)))
+    mi=ss(L/.35)*(1-ciel)
+    a=a+.006*mi-.024*ciel;b=b+.021*mi-.062*ciel;L=L-.075*ciel*(1-yy)      # sol dore, ciel bleu pastel
+    y=np.maximum(delab(np.stack([L,a,b],-1).astype('float32')),0);e=petit(np.minimum(y,1),8)
+    return y*.93+cv2.resize(gb(e,5),(W,H),interpolation=cv2.INTER_LINEAR)*.10*f32([1.08,1.,.86])

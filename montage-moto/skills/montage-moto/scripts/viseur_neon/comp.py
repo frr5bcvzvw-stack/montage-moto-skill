@@ -10,7 +10,7 @@ _s,_=sf.read('son/mix_v5.wav');_m=np.abs(_s).max(1);NIV=np.array([_m[i*400:(i+1)
 def brut(v,i):
     p=f'hd/{v}{i:04d}.npy'
     if os.path.exists(p): return np.load(p).astype('float32')/65535
-    q=f'Bc/{i:04d}.png';im=(cv2.imread(q) if os.path.exists(q) else cv2.imread(f'B/{i+1:04d}.png'))[:607] if v=='B' else cv2.imread(f'A/{i+1:04d}.png')[438:842]
+    q=f'{v}c/{i:04d}.png';im=(cv2.imread(q) if os.path.exists(q) else cv2.imread(f'B/{i+1:04d}.png'))[:607] if v=='B' else (cv2.imread(q) if os.path.exists(q) else cv2.imread(f'A/{i+1:04d}.png')[438:842])
     return cv2.resize(im[...,::-1].astype('float32')/255,(1920,1080),interpolation=cv2.INTER_CUBIC).clip(0,1)
 @functools.lru_cache(4)
 def flux(v,i):
@@ -27,22 +27,29 @@ def src(v,f):
     ab,ba=flux(v,i);w=u*u*(3-2*u)
     R=lambda im,fl,k:cv2.remap(im,GX+fl[...,0]*k,GY+fl[...,1]*k,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     return cl(R(brut(v,i),ba,u)*(1-w)+R(brut(v,i+1),ab,1-u)*w)
-def cadre(x,z,cx,cy):
-    w,h=1920/z,1080/z;x0=np.clip(cx*1920-w/2,0,1920-w);y0=np.clip(cy*1080-h/2,0,1080-h);s=W/w
+def cadre(x,z,cx,cy,rot=0.):
+    """recadrage + rotation de camera ; le zoom monte juste assez pour ne jamais montrer de bord"""
+    r=np.radians(rot);z=max(z,abs(np.cos(r))+W/H*abs(np.sin(r))+.002) if rot else z
+    w,h=1920/z,1080/z;cx=np.clip(cx*1920,w/2,1920-w/2);cy=np.clip(cy*1080,h/2,1080-h/2);s=W/w
+    if rot:             # garde le cadre tourne a l'interieur de l'image
+        bw=(w*abs(np.cos(r))+h*abs(np.sin(r)))/2;bh=(w*abs(np.sin(r))+h*abs(np.cos(r)))/2
+        cx=np.clip(cx,min(bw,960),max(1920-bw,960));cy=np.clip(cy,min(bh,540),max(1080-bh,540))
     if s<.95: x=cv2.GaussianBlur(x,(0,0),.42*(1/s-.9))if 1/s>1.05 else x
-    return cl(cv2.warpAffine(x,f32([[s,0,-x0*s+.5*(s-1)],[0,s,-y0*s+.5*(s-1)]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
-def pos(n,t):
-    p=PL[n]
-    if n=='i3': return image_intro(t)
-    return p[4]+max(t-p[1],0)*30*p[5]
+    C,S=s*np.cos(r),s*np.sin(r);return cl(cv2.warpAffine(x,f32([[C,-S,W/2-C*cx+S*cy],[S,C,H/2-S*cx-C*cy]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
+def roll(n,t):
+    """rotation de camera : derive lente + coup d'epaule a l'entree du plan"""
+    if n not in ROLL: return 0.
+    p=PL[n];a,b,k=ROLL[n];u=cl((t-p[1])/(p[2]-p[1]));return a+(b-a)*ease(u)+k*np.exp(-max(t-p[1],0)/.11)
 def cam(n,t):
     p=PL[n];u=cl((t-p[1])/(p[2]-p[1]));u=1-(1-u)**1.7;a,b=p[6],p[7];z,cx,cy=[a[k]+(b[k]-a[k])*u for k in range(3)]
-    if t>=D-.01 and p[5]>0 and n!='h': z*=1+.022*min(bas[min(int(t*1000),len(bas)-1)]/.45,1)
-    return z,cx,cy
+    if t>=D-.01 and p[5]>0 and n!='h': z*=1+.036*min(bas[min(int(t*1000),len(bas)-1)]/.45,1)
+    if t>=D and p[5] and p[8]!='match':      # secousse d'impact a la coupe
+        q=t-p[1];k=.0075*np.exp(-max(q,0)/.075)*(q>=0);z*=1+.012*np.exp(-max(q,0)/.12);cx+=k*np.sin(q*95);cy+=k*np.cos(q*78)
+    r=roll(n,t);return (z,cx,cy,r)
 @functools.lru_cache(40)
 def stat(n):
     p=PL[n];k=[pos(n,p[1]+(p[2]-p[1])*q) for q in(.15,.5,.85)]
-    s=mesure([cadre(brut(p[3],int(f)),*cam(n,p[1]+.01)) for f in k]);s['lampe']=LAMPE.get(n);return s
+    s=mesure([cadre(brut(p[3],int(f)),*cam(n,p[1]+.01)) for f in k]);s['lampe']=LAMPE.get(n);s['hor'],s['dh']={'i1':(.045,.03),'f1':(.045,.03),'i2':(.10,.05),'f2':(.10,.05)}.get(n,(.40,.25));return s
 def logo(x):
     """masque doux du logo rouge : la plus grande tache rouge vif"""
     s=petit(x,2);r,g,b=s[...,0],s[...,1],s[...,2];k=((r>.30)&(r-g>.20)&(r-b>.20)&(g<.45*r+.02)).astype('uint8')
@@ -66,7 +73,12 @@ def fixe(n): return plan(n,PL[n][1]+.004)
 def plan(n,t):
     p=PL[n];x=cadre(src(p[3],pos(n,t)),*cam(n,t));s=stat(n)
     y=grade(x,s,cx={'d5':.47,'d1':.5,'i2':.6,'h':.55}.get(n,.5));g=neon(n,t)
-    return allume(y,x,g) if g is not None else y
+    if n in INTRO:
+        j=1. if t<X0 else 1-ss((t-X0)/.45)     # les couleurs partent quand la batterie meurt
+        if j>0: y=y*(1-j)+joyeux(x,s)*j
+    if g is not None: y=allume(y,x,g)
+    return silhouette(n,t,y) if n in SIL else y
+INTRO=('i3',)
 # ---------- effets
 def rideau(y,u):
     """obturateur : deux rideaux. u -1..1, ferme a 0"""
@@ -151,12 +163,69 @@ def pile(t):
 @functools.lru_cache(6)
 def vign(v,i,k):
     x=cadre(brut(v,i),1.04,.5,.5);s=mesure([x]);s['lampe']=[(.40,.18,.66,.50)] if k==3 else None;y=grade(x,s);return allume(y,x,1.5) if k==2 else y
+@functools.lru_cache(6)
+def masque(v,i):
+    p=f'masq/{v}{i:04d}.png'
+    return cv2.imread(p,0).astype('float32')/255 if os.path.exists(p) else None
+def silhouette(n,t,y):
+    """la moto s'illumine en blanc juste avant la coupe, puis un battement noir"""
+    f=PL[n][2]-SIL[n];q=t-(f-.15)
+    if q<0: return y
+    m=masque(PL[n][3],int(round(pos(n,t))))
+    if m is None: return y
+    m=cadre(np.repeat(m[...,None],3,2),*cam(n,t))[...,:1];s=ss(q/.035)
+    if .085<q<.118: return y*.12*(1-m)+y*.02*m                       # battement noir
+    h=sum(cv2.resize(gb(petit(np.repeat(m,3,2),8),r),(W,H),interpolation=cv2.INTER_LINEAR)*k for r,k in((2,.30),(9,.28)))
+    l=np.maximum(y@Y,0);b=gb(l,26)+.012;d=np.clip(l/b,0,3)[...,None]**.75;z=np.clip(.16+.62*d,0,1.75)     # moto incandescente, details visibles
+    return y*(1-.62*s)*(1-m*s)+f32([1.,1.02,1.05])*z*m*s+h*s*(1-m)*.8
+def expo(y,q,a=7.,tau=.034):
+    """photo surexposee qui retombe a la bonne lumiere"""
+    g=a*np.exp(-max(q,0)/tau)
+    if g<.02: return y
+    z=y*(1+g);w=min(.55*g/a,1);l=(z@Y)[...,None];z=z*(1-w)+l*w*f32([1.,1.01,1.03])+.05*(g/a)
+    return np.minimum(z,np.maximum(y,1.55))
+@functools.lru_cache(12)
+def still(n,k):
+    _,v,i,cm,f=RAF[n][k];x=cadre(brut(v,i),*cm);s=mesure([cadre(brut(v,i),1.,.5,.5)])
+    s['lampe']=[(.30,.15,.85,.60)] if n=='fin' or (v,i)==('B',325) else None
+    y=grade(x,s)
+    if (v,i)==('B',124): y=allume(y,x,1.5)
+    y=y*1.06
+    if f: y=cv2.resize(y,(int(W*f[2]),int(H*f[2])),interpolation=cv2.INTER_AREA)
+    return y
+@functools.lru_cache(2)
+def dernier(n): k=NOM.index(n)-1;return plan(NOM[k],P[k][2]-.004)
+def rafale(n,t):
+    """fenetres photo qui s'empilent en surexposition, puis plein ecran"""
+    l=RAF[n];j=[k for k,a in enumerate(l) if a[0]<=t+1e-6] or [0];pl=[k for k in j if l[k][4] is None];q0=t-l[0][0]
+    if pl:
+        k=pl[-1];q=max(t-l[k][0],0);return expo(zoomlogo(still(n,k),1+.07*np.exp(-q/.05)+.020*min(q,1.2),.5,.5),q,7. if k==0 or l[0][4] else 4.)
+    y=zoomlogo(dernier(n),1+.05*q0,.5,.5)*(1-.66*ss(q0/.10));y=y.copy()
+    for k in j:
+        q=max(t-l[k][0],0);im=still(n,k);h,w=im.shape[:2];cx,cy,_=l[k][4]
+        im=expo(zoomwin(im,1+.09*np.exp(-q/.05)+.03*q),q,9.)
+        if k<j[-1]: im=im*(1-.55*ss((t-l[k+1][0])/.10))
+        x0,y0=int(cx*W-w/2),int(cy*H-h/2);e=8
+        y[y0+e:y0+h+e,x0+e:min(x0+w+e,W)]*=.55
+        y[y0:y0+h,x0:x0+w]=im
+    return y
+def zoomwin(y,z):
+    h,w=y.shape[:2];return cv2.warpAffine(y,f32([[z,0,w/2*(1-z)],[0,z,h/2*(1-z)]]),(w,h),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+def flou(y,r): return cv2.resize(gb(petit(y,2),r/2),(W,H),interpolation=cv2.INTER_LINEAR) if r>.6 else y
 def base(t,n):
-    if n=='pile': return pile(t)
-    if PL[n][8]=='photo': return photo(n,t,ang={'f1':-1.8,'f2':1.6,'f3':2.0,'fin':-1.4}[n])
-    if PL[n][5]==0:
-        q=t-PL[n][1];y=plan(n,t);return rideau(y,-1+q/.02) if q<.02 else rideau(y,(q-.02)/.05) if q<.07 else y
-    return plan(n,t)
+    if n in RAF: return rafale(n,t)
+    y=plan(n,t)
+    for b in BIPS:                # mise au point qui cherche, calee sur les trois bips
+        q=t-(b-.215)
+        if 0<=q<.215 and n!='i3': y=flou(y,[9,0,5,0,2.5,0,0][min(int(q/.0325),6)])
+    return y
+def vrille(a,b,u,sens):
+    """transition en vrille : on zoome en tournant dans le plan, et le suivant arrive en tournant"""
+    im=a if u<.5 else b;v=u*2 if u<.5 else 2-2*u;o=0;N=19
+    for k in range(N):
+        w=cl(v+(k-(N-1)/2)*.019)**2.2;ang=sens*(30*w if u<.5 else -30*w);z=1+.95*w
+        M=cv2.getRotationMatrix2D((W/2,H/2),ang,z);o=o+cv2.warpAffine(im,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+    return gb(o/N,1.3) if abs(v)>.25 else o/N
 DT=.13
 def courant(t):
     for p in reversed(P):
@@ -168,37 +237,30 @@ def image(t):
     nx=P[k+1] if k+1<len(P) else None
     # filages : a cheval sur la coupe
     for a,b,pb in((n,nx and nx[0],nx),(k and NOM[k-1],n,p)):
-        if pb and pb[8] in('whip','whipv') and abs(t-pb[1])<DT:
-            u=(t-pb[1]+DT)/(2*DT);A_=base(min(t,PL[a][2]-.005),a) if PL[a][5] else base(t,a);y=glisse(A_,plan(b,max(t,pb[1])),u,pb[8]=='whip')
+        if pb and pb[8] in('whip','whipv','vrille') and abs(t-pb[1])<DT:
+            u=(t-pb[1]+DT)/(2*DT);A_=base(min(t,PL[a][2]-.005),a) if PL[a][5] else base(t,a);B_=plan(b,max(t,pb[1]));y=vrille(A_,B_,u,1 if b in('d2','d11') else -1) if pb[8]=='vrille' else glisse(A_,B_,u,pb[8]=='whip')
     if y is None: y=base(t,n)
     q=t-p[1]
     if p[8]=='obt' and q<.09: y=rideau(y,q/.09)
     if nx and nx[8]=='obt' and nx[1]-t<.06: y=rideau(y,(t-nx[1])/.06)
     if p[8]=='glitch' and q<.20: y=glitch(y,t,(1-q/.20)**.7)
-    if nx and nx[8]=='glitch' and nx[1]-t<.08 and p[8]!='photo': y=glitch(y,t,1-(nx[1]-t)/.08)
+    if nx and nx[8]=='glitch' and nx[1]-t<.08 and n not in RAF: y=glitch(y,t,1-(nx[1]-t)/.08)
     if n=='n1' and PL['n1'][2]-t<.20: u=1-(PL['n1'][2]-t)/.20;y=zoomlogo(y,1+1.1*u**2.2,.60,.49)
     if p[8]=='match' and q<.24: u=(1-q/.24)**2.4;y=zoomlogo(y,1+1.1*u,.28,.55)
-    if n=='d1': f=max(1.03*np.exp(-q/.085)-.03,0);y=y*(1-.5*f)+f32([1.7,1.75,1.8])*f
-    if n=='h' and q<.35: f=max(.57*np.exp(-q/.07)-.02,0);y=y*(1-.5*f)+f32([1.2,1.22,1.25])*f
+    if p[8]=='expo' and q<.3: y=expo(flou(y,7*(1-q/.09)) if q<.09 else y,q,6.)
+    if n=='d1' and q<.4: y=expo(y,q,11.,.055)
     if n=='on':                 # le courant revient : seules les lampes s'allument
         q=t-9.14;g=cl((t-9.30)/.42);l=(y@Y)[...,None];m=np.clip(y.max(-1,keepdims=True)-.95,0,1);hh=petit((y*m).astype('float32'),8)
         fl=1. if (int(t*26)%3 or t>9.58) else .15;y=(y*(.012+.05*g**3)+y*m*(.25+g)+cv2.resize(gb(hh,9),(W,H))*1.5*g)*fl*ss((t-9.22)/.1)
         if t>D-.03: y=y*0
-    if n in('i1','f1','i2','f2','i3'):
-        if n in('i1','i2','i3'): y=viseur(y,t,n,1. if n=='i1' else ss((t-PL[n][1]-.12)/.2))
-        if n=='i1': y=af(y,t,2.06,.46,.47,500,330)
-        if n=='i2': y=af(y,t,5.476,.55,.52,820,470)
+    if n=='i3':
         if n=='i3' and t>X0:
             y=y*bat(t);u=(t-X0)/DS
             if u>.86:          # l'ecran s'ecrase en une ligne
                 e=cl((u-.86)/.14);h=max(int(H*(1-e)**3),3);w=max(int(W*(1-ss((e-.55)/.45))),4);z=cv2.resize(y,(w,h),interpolation=cv2.INTER_AREA);y=np.zeros_like(y);a,b=(H-h)//2,(W-w)//2;y[a:a+h,b:b+w]=z*(1-e)+f32([.9,.95,1.])*1.5*e*(1-ss((e-.9)/.1))
         if t<.35: y=y*ss(t/.35)
-    if n=='d6': y=af(y,t,T(11),.60,.45,720,500,.36)
-    if n=='h': y=af(y,t,T(32),.52,.50,620,640,.5)
     if n=='fin':
-        q=t-T(32);e=[T(32)+k_*.3462 for k_ in(1,2,3)]
-        for j,a in enumerate(e):
-            if t>=a: y=y*(.62);y=y+y*1.6*(.8**j)*np.exp(-(t-a)/.07)
+        y=y*(.80**sum(t>=a[0] for a in RAF['fin'][1:]))
         y=y*(1-ss((t-25.93)/.16))
     return y
 def zoomlogo(y,z,cx,cy):

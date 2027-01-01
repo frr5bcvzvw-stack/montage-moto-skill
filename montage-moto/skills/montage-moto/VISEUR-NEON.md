@@ -1,12 +1,14 @@
-# Style « VISEUR ET NÉON »
+# Style « PHOTOS EN RAFALE ET NÉON »
 
 Réel de 26 s (01/01/2027), moto seule, sans paroles, 2K HDR 120 i/s. Scripts : `scripts/viseur_neon/` (chemins à adapter).
+La première version (viseur de caméra, REC, batterie, tirages à bord blanc) a été refusée par l'utilisateur.
 
-- **Son** : `mix.py` puis `basses.py`. Le mot de fin ralentit comme une batterie vide, puis le drop du second morceau.
-- **Intro dans un viseur** : REC, niveau sonore réel, batterie qui descend. L'image s'éteint avec la même courbe que le son ; les phares se rallument avant le drop.
-- **Photos** : mise au point, obturateur, éclair, tirage à bord blanc. Vrais bruits d'appareil (Mixkit), `bruits.py`.
-- **Néon** : `neon()` dans `plans.py` pilote à la fois la lumière du logo rouge et le grésillement.
-- **Couleurs** : `couleur.py`, une mesure par plan, gris commun entre vidéos, rouge sang, ciel densifié, lampes au-dessus du blanc.
-- **Sources compressées** : `logo.py` efface un logo incrusté en ne masquant que ses traits (LaMa), `sr.py` agrandit (Real-ESRGAN).
-- Ni logo Instagram ni @ dans cette vidéo (demande de l'utilisateur).
-- Attention : dans un script d'attente, `pgrep -f` peut se trouver lui-même et bloquer la suite.
+- **Contraste d'humour** : intro joyeuse en un seul plan long, ralenti et lu à l'envers, couleurs claires (`joyeux()`), puis drop sombre et très coupé.
+- **Photos** : fenêtres surexposées qui s'empilent sur le plan assombri, puis plein écran (`rafale()`, `expo()`).
+- **Bruits de photo** : trois bips à 3996 Hz (32 ms tous les 65 ms), mécanique en doubles claquements, sifflement de flash à 5480 Hz (`bruits.py`).
+- **Mouvement** : zoom et rotation de caméra (`ROLL`), transitions en vrille, départ rapide puis ralenti (`ease()`).
+- **Silhouette** : la moto détourée (BiRefNet, `masq.py`) devient lumineuse juste avant la coupe.
+- **Néon** : `neon()` pilote la lumière du logo rouge et le grésillement.
+- **Couleurs** : bordeaux et rouge sang renforcés, feuillage tiré vers le bordeaux, gris neutres.
+- **Sources** : `logo.py` et `logoA.py` effacent un logo incrusté, `sr2.py` agrandit. Ni logo Instagram ni @.
+- `masq.py` prend beaucoup de mémoire : le lancer seul.
