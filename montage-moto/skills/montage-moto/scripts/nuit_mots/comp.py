@@ -47,35 +47,69 @@ def plaques(n,q,x,a):
         yy,xx=np.mgrid[:h_,:l_];e=np.minimum(np.minimum(xx,l_-1-xx),np.minimum(yy,(h_-1-yy) if y1+40<H else 99))/40.;e=(np.clip(e,0,1)**2*(3-2*np.clip(e,0,1))*w*f).astype('float32')[...,None]
         x=x.copy();x[S]=v*(1-e)+b*e
     return x
-# ---- lampadaires : une rangee de chaque cote, un passage par temps
-BEAT=.4875
-ROULIS={}                      # inclinaison de l'horizon par plan (degres, + = la droite descend)
-def lampes(t,n):
-    o=np.zeros((H//4,W//4,3),'float32');co=np.zeros_like(o);g=[0.,0.];po=np.zeros((H,W),'uint8')
-    if n in 'E': return o,co,g,po
-    k0=int(np.floor((t-1.67)/BEAT));gy,gx=YY[:H//4,:W//4],XX[:H//4,:W//4];an=np.radians(ROULIS.get(n,0));ca,sa=np.cos(an),np.sin(an);R=lambda x,y:(690+(x-690)*ca-(y-585)*sa,585+(x-690)*sa+(y-585)*ca)
+# ---- lumiere : tout est calcule en lumiere lineaire, avec les memes lampadaires pour le decor, la route et le pilote
+_a,_b,_c=.17883277,.28466892,.55991073
+def lin(x): x=np.clip(x,0,1);return np.where(x<=.5,x*x/3,(np.exp((x-_c)/_a)+_b)/12).astype('float32')
+def hlg(e): e=np.clip(e,0,1);return np.where(e<=1/12,np.sqrt(3*e),_a*np.log(np.maximum(12*e-_b,1e-6))+_c).astype('float32')
+BEAT=.4875;VX,VY=690,585
+FROID,CHAUD=f32([.74,.98,1.0]),f32([1.15,.84,.50])
+def rangee(t):                   # (cote, profondeur, couleur, age, alea)
+    k0=int(np.floor((t-1.67)/BEAT))+1;R=[]
     for k in range(k0-9,k0+1):
-        q=t-1.67-k*BEAT;c=k%2;z=.62+q*1.45;s=1 if c else -1
+        r=np.random.default_rng(k+50);R.append(((1 if k%2 else -1),.62+(t-1.67-k*BEAT)*1.45,CHAUD if k%4==1 else FROID,t-1.67-k*BEAT,r.uniform(-1,1,2)))
+    return R
+q4x,q4y=XX[:H//4,:W//4]*4,YY[:H//4,:W//4]*4
+def decor_lum(t,n):
+    """champ de lumiere recu par le decor, halos dans l'air, ampoules, poteaux"""
+    F=np.zeros((H//4,W//4,3),'float32');HA=np.zeros_like(F);AM=np.zeros((H//2,W//2,3),'float32');PO=np.zeros((H,W),'uint8')
+    if n=='E': return F+.05*FROID,HA,AM,PO
+    for s,z,c,q,al in rangee(t):
+        if z<.36: continue
+        f=cl((z-.36)/.2)*cl((5.3-z)/1.4);x=VX+s*(640+70*al[0])/z;y=VY-(500+45*al[1])/z;xb=VX+s*(930+70*al[0])/z;yb=VY+165/z
+        F+=(f*(.50*np.exp(-(((q4x-xb+s*150/z)/(430/z+50))**2+((q4y-yb)/(95/z+26))**2))+.20*np.exp(-((q4x-x)**2+(q4y-y)**2)/(2*(150/z+25)**2))))[...,None]*c
         if q<0: continue
-        ch=k%5 in (1,3);T1=f32([.62,.40,.17]) if ch else f32([.30,.50,.52]);T2=f32([.95,.74,.46]) if ch else f32([.80,.90,.92]);f0=cl(q/.05)*cl((5.2-z)/1.2)
-        for e in (0,.004,.008):
-            zz=z+e*1.45;x,y=R(690+s*640/zz,585-500/zz);x/=4;y/=4;r=2.3/zz+.4;d2=(gx-x)**2+(gy-y)**2;f=f0/3
-            co+=(f*np.exp(-d2/(2*r*r)))[...,None]*T2;o+=(f*(.34*np.exp(-d2/(2*(r*3.2)**2))+.085*np.exp(-d2/(2*(r*10+5)**2))))[...,None]*T1
-        p=[R(690+s*640/z,585-500/z),R(690+s*760/z,585-512/z),R(690+s*775/z,585-480/z),R(690+s*775/z,585+150/z)];cv2.polylines(po,[np.int32(np.array(p)*16)],False,int(215*f0),max(1,int(7/z)),cv2.LINE_AA,4)
-        g[c]+=ex(q,4.2)*cl(q/.05)
-    return o,co,g,po
+        d=np.hypot(q4x-x,q4y-y);HA+=(f*(.055*np.exp(-d/(22/z+8))+.0065*np.exp(-d/(105/z+50))))[...,None]*c*f32([.82,1,1.0])
+        r=5.2/z+1.1;x0,y0,x1,y1=[int(v/2) for v in (x-5*r-14,y-4*r,x+5*r+14,y+5*r)];x0,y0=max(x0,0),max(y0,0);x1,y1=min(x1,W//2),min(y1,H//2)
+        if x1>x0 and y1>y0:
+            gx,gy=np.meshgrid(np.arange(x0,x1)*2.,np.arange(y0,y1)*2.);m=0
+            for e in (-1,0,1):                       # petit file pendant la pose
+                zz=z+e*.008;u=(gx-VX-s*(640+70*al[0])/zz)/(1.5*r);v=(gy-VY+(500+45*al[1])/zz)/(.8*r);m=m+np.exp(-(u*u+v*v)**1.5)/3
+            AM[y0:y1,x0:x1]+=(f*.95*m)[...,None].astype('float32')*(.55+.45*c)
+        p=[(x-s*6/z,y-5/z),(x+s*70/z,y-14/z),(x+s*88/z,y+8/z),(xb,yb)];cv2.polylines(PO,[np.int32(np.array(p)*16)],False,int(150*f*cl(z/1.1)),max(1,int(6/z)),cv2.LINE_AA,4)
+    return F,HA,AM,PO
+@functools.lru_cache(None)
+def tete(n):                     # centre et haut du casque pendant le plan, lisses
+    d=P[n][1]-P[n][0];Q=np.linspace(0,d-.01,max(4,int(d*10)));O=[]
+    for q in Q:
+        m=source(n,q)[1]>.5;r=m[120:240].sum(0).astype('float32');r[:380]=0;r[1120:]=0;c=(r*np.arange(W)).sum()/max(r.sum(),1);col=m[:,int(c)];O.append((c,float(np.argmax(col)) if col.any() else 60.))
+    O=np.array(O);k=np.ones(3)/3;return Q,np.convolve(np.pad(O[:,0],1,'edge'),k,'valid'),np.convolve(np.pad(O[:,1],1,'edge'),k,'valid')
 def nuit(x,al,t,n):
-    y=x@Y;c=x-y[...,None];al=al*al*(3-2*al)
-    ciel=dn(sst((y-.36)/.14)*(1-al));nr=dn(1-al);S=up(gb(ciel,5)/(gb(nr,5)+.02));sol=(sst((YY-H*.50)/(H*.20))*(1-sst((S-.25)/.4)))
-    haut=.125*(np.clip(y,0,1)/.85)**2.7*(.55+.75*sst(YY/(H*.75)));bas=.36*np.clip(y,0,1)**1.30;bas=.24*np.tanh(bas/.24)
-    yb=.80*haut*(1-sol)+1.2*bas*sol;fd=yb[...,None]*(1+f32([-.22,.0,.34])*(1-sol)[...,None]+f32([-.30,.07,.10])*sol[...,None])+c*(.05+.25*sol)[...,None]+f32([.006,.008,.016])
-    L,K,g,po=lampes(t,n);L,K=up(L),up(K);po=(gb(po.astype('float32')/255,.8))[...,None];fd=fd*(1-po)+f32([.012,.018,.022])*po
-    fd=fd*(1+(.5*(g[0]*np.clip(1.1-XX/(W*.6),0,1)+g[1]*np.clip(XX/(W*.6)-.55,0,1))*sol)[...,None])+L*(1+.8*y)[...,None]+K
-    # pilote : sombre, eclaire de cote par les lampadaires ; les reflets du ciel de jour sur les bords sont eteints
-    d1=up(gb(dn(al,4),4));bord=np.clip((1-d1)*2,0,1)*al;yp=np.clip(y,0,1)
-    cote=g[0]*np.clip(1.15-XX/(W*.55),0,1)+g[1]*np.clip((XX-W*.40)/(W*.5)+.1,0,1)
-    yp=.80*yp**1.40*(1-.62*bord)*(.72+.95*cote)
-    su=yp[...,None]*(1+f32([-.16,.03,.10]))+c*.42*np.clip(yp*2.2,.15,1)[...,None]+f32([.10,.18,.19])*(cote*np.clip((1-d1)*1.6-.25,0,1)*al)[...,None]+f32([.005,.006,.010])
+    al=np.clip((al-(.30 if P[n][2]==1 else .12))/(.66 if P[n][2]==1 else .86),0,1);al=al*al*(3-2*al);E=lin(x);y=E@Y;l=x@Y;gris=y[...,None];E=gris+(E-gris)*.44
+    # --- decor
+    ciel=dn(sst((l-.40)/.16)*(1-al));nr=dn(1-al);S=up(gb(ciel,5)/(gb(nr,5)+.02));bas=sst((YY-H*.50)/(H*.20))*(1-sst((S-.25)/.4));mc=sst((l-.37)/.17)*(1-bas)
+    F,HA,AM,PO=decor_lum(t,n);F=up(F);HA=up(HA);AM=up(AM);po=gb(PO.astype('float32')/255,.9)[...,None]
+    br=np.exp(-np.abs(VY+20-YY)/150.)                                    # brume claire a l'horizon
+    nu=np.clip(l/(up(gb(dn(l*mc),14)/(gb(dn(mc),14)+.02))+.02),.7,1.3)
+    fc=(.00080+.0016*br)[...,None]*f32([.72,.98,1.22])*(1+.35*(nu-1))[...,None]
+    alb=np.minimum(E,.16)*1.15;fs=alb*(.026*f32([.78,1.,1.12])+1.1*F);fs=fs*(1/(1+np.maximum((fs@Y)-.011,0)/.026))[...,None]+f32([.00022,.00034,.00044])
+    m=mc[...,None];fd=fc*m+fs*(1-m);fd=fd*(1-po)+.0006*po+HA*(1-.35*(1-m))+AM*(1-.45*(1-m)*(1-bas[...,None]))
+    # --- pilote : relief estime, lampadaires qui arrivent de face, passent au-dessus puis eclairent le dos
+    a8=dn(al);g1,g2=gb(a8,3),gb(a8,10);gx=up(cv2.Sobel(g1,-1,1,0)*.5+cv2.Sobel(g2,-1,1,0)*1.6);gy=up(cv2.Sobel(g1,-1,0,1)*.5+cv2.Sobel(g2,-1,0,1)*1.6)
+    d1=up(gb(dn(al,4),3.2));bord=np.clip((1-d1)*2,0,1)
+    ly=up(gb(dn(l*al),1.2)/(gb(a8,1.2)+.03));rx=cv2.Sobel(ly,-1,1,0,ksize=5)*.55;ry=cv2.Sobel(ly,-1,0,1,ksize=5)*.55      # plis du tissu
+    Q,C,T=tete(n);q0=t-P[n][0];cx,ty=float(np.interp(q0,Q,C)),float(np.interp(q0,Q,T))
+    pr=np.exp(-(((XX-cx)/430.)**2+((YY-ty-400)/330.)**2));LU=np.zeros((H,W,3),'float32')+(.065+.20*pr)[...,None]*f32([.80,1.,1.10]);RI=np.zeros_like(LU);SP=np.zeros((H,W,3),'float32')
+    for s,z,c,q,_ in (rangee(t) if n!='E' else [(1,.7,FROID,-.05,0)]):
+        fr=ex(((q+.10)/.20)**2,1)
+        if fr>.01: LU+=(.48*fr*pr*np.clip(.80+s*((XX-cx)/900.)-1.0*s*gx-.9*gy+s*rx*1.2-ry*1.0,.06,2.2))[...,None]*c
+        if q>-.05: 
+            de=cl((q+.05)/.08)*ex(q,2.6);RI+=(de*np.clip(-s*gx*1.7+.9*gy*1.0+.02,0,1.6)*np.clip((1-d1)*2.1-.25,0,1))[...,None]*c
+        v=(q+.22)/.50                                                 # reflet du lampadaire qui glisse sur le casque
+        if 0<v<1:
+            an=np.radians(20+70*v);hx=cx+s*(18+82*np.sin(an)*v);hy=ty+26+62*v+34*v*v;w=np.sin(np.pi*v)
+            u1=((XX-hx)*np.cos(s*an*.8)+(YY-hy)*np.sin(s*an*.8))/(15+4*v);u2=(-(XX-hx)*np.sin(s*an*.8)+(YY-hy)*np.cos(s*an*.8))/3.2;SP+=(.15*w*np.exp(-(u1*u1+u2*u2))+.010*w*np.exp(-((XX-hx)**2+(YY-hy)**2)/(2*24**2)))[...,None]*c
+    ea=np.minimum(E,.15);ea=ea*(ea@Y/.06+.25)[...,None]**.22
+    su=ea*(1-.72*bord)[...,None]*LU+(.012+.10*np.minimum(y,.12))[...,None]*RI*.36*al[...,None]**2*(.4 if P[n][2]==1 else 1)+SP+f32([.00022,.00032,.00042])
     return fd,su,al,d1
 # ---- texte
 @functools.lru_cache(None)
@@ -87,10 +121,10 @@ def trou(n,t0,t1,yc,h):
         while j<W-1 and l[j] and j-c<190: j+=1
         I.append(i);J.append(j)
     return int(np.median(I)),int(np.median(J))
-SER=dict(mont=1,bebas=1,anton=1.12,bodo=1,abril=.60,dafoe=1)
+SER=dict(russo=.92,russoc=.66,rocker=.92,mont=1,bebas=1,anton=1.12,bodo=1,abril=.60,dafoe=1)
 @functools.lru_cache(None)
 def glyphe(ch,k,h):
-    f=ImageFont.truetype(f'font/{k}.ttf',500)
+    f=ImageFont.truetype(f"font/{'russo' if k=='russoc' else k}.ttf",500)
     if k=='mont': f.set_variation_by_axes([850])
     if k=='bodo': f=ImageFont.truetype('font/play.ttf',500);f.set_variation_by_axes([820])
     r=f.getbbox('H',anchor='ls');q=h/-r[1];b=f.getbbox(ch,anchor='ls');a=f.getlength(ch);im=Image.new('L',(b[2]-b[0]+8,b[3]-b[1]+8));ImageDraw.Draw(im).text((4-b[0],4-b[1]),ch,font=f,fill=255,anchor='ls')
@@ -147,18 +181,22 @@ def texte(t,n):                # (masque, couleur, flot rouge)
     return zoom(m,1+.018*q,cx,cy),COL[co],flot,co
 @functools.lru_cache(1)
 def signe(n):
-    i,j=trou(n,1.98,2.2,180,200);f=ImageFont.truetype('font/dafoe.ttf',210);im=Image.new('L',(W,H));b=f.getbbox('a');ImageDraw.Draw(im).text(((i+j)/2-(b[2]+b[0])/2,235-(b[3]+b[1])/2),'a',font=f,fill=255);return np.asarray(im,'float32')/255
+    i,j=trou(n,1.98,2.2,180,200);f=ImageFont.truetype('font/rocker.ttf',170);im=Image.new('L',(W,H));b=f.getbbox('a');ImageDraw.Draw(im).text(((i+j)/2-(b[2]+b[0])/2,235-(b[3]+b[1])/2),'a',font=f,fill=255);return np.asarray(im,'float32')/255
 GR=[gb(np.random.default_rng(k).normal(0,1,(H,W)).astype('float32'),.7) for k in range(7)]
+CL={k:lin(v[None])[0] for k,v in COL.items()}
 def image(t):
-    n=next((k for k,p in P.items() if p[0]<=t<p[1]),'X');x,a=source(n,t-P[n][0]);fd,su,al,d1=nuit(x,a,t,n);T=texte(t,n);lum=None
+    n=next((k for k,p in P.items() if p[0]<=t<p[1]),'X');x,a=source(n,t-P[n][0]);fd,su,al,d1=nuit(x,a,t,n);T=texte(t,n);A_=al[...,None]
     if T:
-        m,c,flot,co=T
-        if flot>.01: fd=fd*(1-flot)+c*(.35*flot)*1.9*(.95+.9*np.clip(fd@Y,0,.5))[...,None]
-        s=dn(m);ha=up(gb(s,2.2)*.10+gb(s,9)*.16);fd=fd+c*ha[...,None];fd=fd*(1-m[...,None])+c*m[...,None]
-        lum=up(gb(np.maximum(s,flot*.9),7));su=su+c*(lum*np.clip((1-d1)*1.7-.1,0,1)*al*(.34 if co!='B' else .20))[...,None]   # le mot eclaire le contour du pilote
-    o=fd*(1-al[...,None])+su*al[...,None]
-    if 1.98<=t<2.20: s=(signe(n)*cl((t-1.98)/.05))[...,None];o=o*(1-s)+COL['R']*s
-    o=o+(GR[int(t*30)%7]*.0042)[...,None]*np.clip(.5+o*4,0,1.2)
+        m,c,flot,co=T;c=CL[co];M_=m[...,None]
+        if flot>.01: fd=fd*(1-flot)+c*flot*(.55+np.clip((fd@Y)*3,0,.6))[...,None]
+        fd=fd*(1-M_)+c*M_
+        s=dn(np.maximum(m,flot*.8));su=su+c*(up(gb(s,6))*np.clip((1-d1)*1.8-.2,0,1)*(.10 if co!='B' else .035)+up(gb(s,22))*.006*(1 if co!='B' else .5))[...,None]      # le mot eclaire le pilote
+    o=fd*(1-A_)+su*A_
+    if 1.98<=t<2.20: s=(signe(n)*cl((t-1.98)/.05))[...,None];o=o*(1-s)+CL['R']*s
+    # finition commune : halo de l'objectif, meme niveau de noir, meme grain pour le pilote et le decor
+    h=np.minimum(dn(o,8),.55);o=o+up(gb(h,1.6))*.022+up(gb(h,7))*.016+up(gb(h,24))*.008
+    o=np.maximum(o-f32([.00042,.00036,.00030]),0)*1.06;o=hlg(o);l=(o@Y)[...,None];o=l+(o-l)*.92
+    o=o+(GR[int(t*30)%7]*.0060)[...,None]*np.clip(1.25-l*1.6,.25,1)
     return o*ss((t-T0+.02)/.16)
 if __name__=='__main__':
     if sys.argv[1]=='img':
