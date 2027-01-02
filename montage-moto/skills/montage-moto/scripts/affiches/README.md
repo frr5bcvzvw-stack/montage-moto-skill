@@ -9,3 +9,7 @@ Affiches en calques autour de photos existantes : la photo n'est pas retouchée,
 5. `python3 build.py 1 2 psd` : PNG et PSD dans `out/`. Sans `psd`, PNG seuls.
 
 Les textes, positions et couleurs sont dans `posters.py`.
+
+Formats publication Instagram (4:5, 1080 x 1350), après `build.py` et avec un dossier `ig/` vide :
+- `python3 insta.py 1 2 3 4` : affiches 1 à 4 recomposées en 4:5 (et non coupées).
+- `python3 bande.py BIKER psd` : affiche papier blanc, photo en bande, lettres géantes en papier, code-barres Code 39 lisible.
