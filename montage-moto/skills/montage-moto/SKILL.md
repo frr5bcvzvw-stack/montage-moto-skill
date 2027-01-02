@@ -66,6 +66,7 @@ Seulement ce qui manque : les clips, le style (Phase 1, Phase 2, A, B ou C ; A p
 - Petit texte en Cinzel Regular, crème (environ #f7f5da), au centre.
 
 ## Outils
+- Bruitages, sur demande : lire `BRUITAGES.md` (skills `real-sfx`, `earshot` et `efectos-de-sonido`).
 - Remotion pour le texte et l'export, avec ses skills officiels : `npx create-video@latest --skills` (nouveau projet) ou `npx remotion skills add` (projet existant).
 - FFmpeg pour découper, recadrer et étalonner.
 - Style A : un outil de détourage de personne (par exemple rembg), à installer si le réseau l'autorise.
